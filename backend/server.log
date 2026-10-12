@@ -1,0 +1,6 @@
+[Database] Schema verified and loaded successfully.
+====================================================
+ SWAT MILK REPORT - Production Dairy Management API
+ Server running on http://0.0.0.0:5000
+ Database: SQLite (WAL Mode, Relational Constraints)
+====================================================
