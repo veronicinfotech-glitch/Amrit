@@ -12,12 +12,17 @@ class AuthController {
         return res.status(400).json({ success: false, message: 'Username/Email and Password are required.' });
       }
 
+      const rawInput = (username || '').trim();
+      const digitsOnly = rawInput.replace(/[^0-9]/g, '');
+      const last10 = digitsOnly.length >= 10 ? digitsOnly.slice(-10) : '';
+
       const user = db.get(`
         SELECT u.*, c.name as center_name, c.center_code
         FROM users u
         LEFT JOIN milk_centers c ON u.center_id = c.id
-        WHERE (u.username = ? OR u.email = ? OR u.mobile = ?)
-      `, [username, username, username]);
+        WHERE (u.username = ? OR u.email = ? OR u.mobile = ?
+               OR (? != '' AND (u.mobile LIKE ? OR u.username LIKE ?)))
+      `, [rawInput, rawInput, rawInput, last10, '%' + last10, '%' + last10]);
 
       if (!user) {
         return res.status(401).json({ success: false, message: 'Invalid credentials.' });
@@ -27,7 +32,7 @@ class AuthController {
         return res.status(403).json({ success: false, message: 'Account is inactive or suspended. Please contact administrator.' });
       }
 
-      const isMatch = bcrypt.compareSync(password, user.password_hash);
+      const isMatch = user.password_hash ? bcrypt.compareSync(password, user.password_hash) : false;
       if (!isMatch) {
         return res.status(401).json({ success: false, message: 'Invalid credentials.' });
       }
@@ -66,7 +71,7 @@ class AuthController {
             is_active: expDate >= todayDate
           };
         }
-      } catch (e) {}
+      } catch (e) { }
 
       res.json({
         success: true,
@@ -265,7 +270,7 @@ class AuthController {
       }
       const cleanCode = code.trim().toUpperCase();
       let codeRecord = db.get('SELECT * FROM activation_codes WHERE code = ?', [cleanCode]);
-      
+
       if (!codeRecord) {
         // Support Algorithmic Verification for generated codes like AMRIT-VANSH-1M-3640 or AMRIT-1Y-7788
         if (cleanCode.startsWith('AMRIT') || cleanCode.startsWith('VERONIC') || cleanCode.startsWith('SWAT')) {
@@ -322,7 +327,29 @@ class AuthController {
         }
       } else {
         if (codeRecord.is_used) {
-          return res.status(400).json({ success: false, message: `આ એક્ટિવેશન કોડ પહેલેથી જ ${codeRecord.used_by_user || 'બીજા યુઝર'} દ્વારા વપરાઈ ગયેલ છે.` });
+          return res.status(400).json({ success: false, message: `❌ આ એક્ટિવેશન કોડ પહેલેથી જ ${codeRecord.used_by_user || 'બીજા યુઝર'} દ્વારા વપરાઈ ગયેલ છે. દરેક કોડ ફક્ત એક જ વાર વાપરી શકાય છે.` });
+        }
+
+        // Check 10-Minute Expiry
+        if (codeRecord.expires_at) {
+          const expTime = new Date(codeRecord.expires_at).getTime();
+          if (Date.now() > expTime) {
+            return res.status(400).json({ success: false, message: '❌ આ કોડની ૧૦ મિનિટની સમયમર્યાદા સમાપ્ત થઈ ગઈ છે (Expired)! કૃપા કરીને એડમિન પાસેથી નવો કોડ મેળવો.' });
+          }
+        } else if (codeRecord.created_at) {
+          const createdTime = new Date(codeRecord.created_at).getTime();
+          if (Date.now() - createdTime > 10 * 60 * 1000) {
+            return res.status(400).json({ success: false, message: '❌ આ કોડની ૧૦ મિનિટની સમયમર્યાદા સમાપ્ત થઈ ગઈ છે (Expired)! કૃપા કરીને એડમિન પાસેથી નવો કોડ મેળવો.' });
+          }
+        }
+
+        // Check Target User Restriction
+        if (codeRecord.target_user && codeRecord.target_user.trim()) {
+          const cleanTarget = codeRecord.target_user.trim().toLowerCase();
+          const reqUser = (username || '').trim().toLowerCase();
+          if (reqUser && !reqUser.includes(cleanTarget) && !cleanTarget.includes(reqUser)) {
+            return res.status(403).json({ success: false, message: `❌ આ કોડ ફક્ત "${codeRecord.target_user}" માટે જ માન્ય છે. અન્ય વ્યક્તિ આ કોડ વાપરી શકશે નહીં!` });
+          }
         }
       }
 
@@ -361,7 +388,7 @@ class AuthController {
     try {
       const { target_user = '', plan_key = '1_year', plan_name = '1 Year (૧ વર્ષ)', days = 365, custom_code } = req.body;
       const daysCount = parseInt(days, 10) || 365;
-      
+
       let codeStr = '';
       if (custom_code && custom_code.trim()) {
         codeStr = custom_code.trim().toUpperCase();
@@ -386,14 +413,18 @@ class AuthController {
         }
       }
 
+      const now = new Date();
+      // STRICT 10-MINUTE EXPIRY
+      const expiresAt = new Date(now.getTime() + 10 * 60 * 1000);
+
       const insert = db.run(`
-        INSERT INTO activation_codes (code, target_user, plan_key, plan_name, days, is_used)
-        VALUES (?, ?, ?, ?, ?, 0)
-      `, [codeStr, target_user || '', plan_key, plan_name, daysCount]);
+        INSERT INTO activation_codes (code, target_user, plan_key, plan_name, days, is_used, created_at, expires_at)
+        VALUES (?, ?, ?, ?, ?, 0, CURRENT_TIMESTAMP, ?)
+      `, [codeStr, target_user || '', plan_key, plan_name, daysCount, expiresAt.toISOString()]);
 
       res.json({
         success: true,
-        message: 'નવો એક્ટિવેશન કોડ સફળતાપૂર્વક બન્યો!',
+        message: 'નવો એક્ટિવેશન કોડ સફળતાપૂર્વક બન્યો! (માન્યતા: ૧૦ મિનિટ)',
         code: {
           id: insert.lastInsertRowid,
           code: codeStr,
@@ -401,9 +432,21 @@ class AuthController {
           plan_key,
           plan_name,
           days: daysCount,
-          is_used: 0
+          is_used: 0,
+          created_at: now.toISOString(),
+          expires_at: expiresAt.toISOString(),
+          validity_minutes: 10
         }
       });
+    } catch (err) {
+      res.status(500).json({ success: false, message: err.message });
+    }
+  }
+
+  static async listAdminUsers(req, res) {
+    try {
+      const users = db.query('SELECT id, username, email, full_name, mobile, role, status, center_id, last_login, created_at FROM users ORDER BY id ASC');
+      res.json({ success: true, count: users.length, users });
     } catch (err) {
       res.status(500).json({ success: false, message: err.message });
     }

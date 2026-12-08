@@ -1,10 +1,11 @@
-require('dotenv').config();
+const path = require('path');
+require('dotenv').config({ path: path.join(__dirname, '.env') });
 const express = require('express');
 const cors = require('cors');
-const path = require('path');
 const fs = require('fs');
 const db = require('./db/db');
 const apiRoutes = require('./routes/api');
+const { syncAllData } = require('./scripts/sync-all-to-firestore');
 
 const app = express();
 const PORT = process.env.PORT || 5000;
@@ -44,7 +45,7 @@ app.get('/health', (req, res) => {
   res.json({
     status: 'healthy',
     system: 'Amrit Milk Report Dairy Management API',
-    version: '1.0.0',
+    version: '2.0.0',
     timestamp: new Date().toISOString()
   });
 });
@@ -64,7 +65,6 @@ app.get(['/download-apk', '/amrit-milk-report.apk'], (req, res) => {
 // Static frontend serving if built
 const frontendDist = path.join(__dirname, '../frontend/dist');
 const frontendPublic = path.join(__dirname, '../frontend/public');
-
 
 if (fs.existsSync(frontendDist)) {
   app.use(express.static(frontendDist));
@@ -92,12 +92,73 @@ app.use((err, req, res, next) => {
   });
 });
 
+// 5-Hour Automated Background Firestore Synchronization
+const FIVE_HOURS_MS = 5 * 60 * 60 * 1000;
+setInterval(() => {
+  console.log(`[5-Hour Scheduler] Executing automated Firebase Firestore sync... (${new Date().toLocaleTimeString()})`);
+  syncAllData().catch(err => console.error('[5-Hour Sync Error]', err.message));
+}, FIVE_HOURS_MS);
+
+// Server-side Automated Midnight (12:00 AM Asia/Kolkata) Daily Order Archive & Reset
+const OrderController = require('./controllers/orderController');
+
+function scheduleMidnightArchival() {
+  function getMsUntilNextMidnightIST() {
+    const now = new Date();
+    const istString = now.toLocaleString('en-US', { timeZone: 'Asia/Kolkata' });
+    const istDate = new Date(istString);
+    const nextMidnightIST = new Date(istDate);
+    nextMidnightIST.setHours(24, 0, 0, 0);
+    return Math.max(1000, nextMidnightIST.getTime() - istDate.getTime());
+  }
+
+  const msToMidnight = getMsUntilNextMidnightIST();
+  const nextDateIST = new Date(Date.now() + msToMidnight).toLocaleDateString('en-CA', { timeZone: 'Asia/Kolkata' });
+  console.log(`[Midnight Scheduler] Scheduled next automatic order reset in ${Math.round(msToMidnight / 60000)} minutes (at 12:00 AM IST on ${nextDateIST})`);
+
+  function archiveAllActiveCenters() {
+    try {
+      const centers = db.query("SELECT id FROM milk_centers WHERE active_status = 'active'");
+      centers.forEach(c => {
+        try {
+          OrderController.archivePreviousDayOrders(c.id);
+        } catch (err) {
+          console.error(`[Archive Error for Center ${c.id}]`, err.message);
+        }
+      });
+    } catch (err) {
+      console.error('[Archive All Centers Error]', err.message);
+    }
+  }
+
+  setTimeout(() => {
+    console.log(`[Midnight Scheduler Triggered] 12:00 AM IST reached. Archiving previous day orders for all centers...`);
+    archiveAllActiveCenters();
+    setInterval(() => {
+      console.log(`[Midnight Scheduler Triggered] 24h recurring midnight reached. Archiving previous day orders...`);
+      archiveAllActiveCenters();
+    }, 24 * 60 * 60 * 1000);
+  }, msToMidnight);
+}
+
+// Initial Sync & Past-Date Archival shortly after launch
+setTimeout(() => {
+  console.log('[Startup Sync] Running initial synchronization with Firebase Firestore amrit-c0ccf...');
+  syncAllData().catch(err => console.error('[Startup Sync Error]', err.message));
+  try {
+    const centers = db.query("SELECT id FROM milk_centers WHERE active_status = 'active'");
+    centers.forEach(c => OrderController.archivePreviousDayOrders(c.id));
+  } catch (e) { }
+  scheduleMidnightArchival();
+}, 2500);
+
 if (process.env.NODE_ENV !== 'test') {
   app.listen(PORT, '0.0.0.0', () => {
     console.log(`====================================================`);
-    console.log(` SWAT MILK REPORT - Production Dairy Management API`);
+    console.log(` AMRIT MILK REPORT - Production Dairy Management API`);
     console.log(` Server running on http://0.0.0.0:${PORT}`);
     console.log(` Database: SQLite (WAL Mode, Relational Constraints)`);
+    console.log(` Cloud Sync: Firebase Firestore amrit-c0ccf (Every 5 Hours)`);
     console.log(`====================================================`);
   });
 }

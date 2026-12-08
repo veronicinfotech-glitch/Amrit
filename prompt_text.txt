@@ -1,0 +1,456 @@
+<USER_REQUEST>
+# FINAL ANTIGRAVITY TASK â€” AMRIT MILK
+## Production-Readiness Correction: Sequence Synchronization, Offline Conflict Protection & Final Verification
+
+**Project:** Amrit Milk / Amrit Milk Report  
+**Project directory:** `E:\Amrit\Amrit`  
+**Firebase project:** `amrit-c0ccf`  
+**Android package:** `com.swatmilk.report`
+
+This is the final implementation and verification task for the product/customer sequence arrangement feature.
+
+The previous read-only audit has identified three unresolved defects:
+
+1. Offline devices can overwrite newer cloud sequences with stale local sequences.
+2. Failed primary Firestore writes can be silently swallowed, incorrectly clearing the pending synchronization flag.
+3. Two Firestore preference paths can diverge, with only one acting as the authoritative source.
+
+Your job is to correct these problems, comprehensively test the result, and deliver a final technical report.
+
+Do not simply produce another audit. Implement the required corrections, verify them, and report the actual results.
+
+---
+
+# 1. STRICT PROJECT SAFETY REQUIREMENTS
+
+Before making any changes:
+
+1. Inspect the existing implementation and current project state.
+2. Create a complete, timestamped backup of every file you intend to modify.
+3. Preserve the existing working application and existing APK.
+4. Do not modify historical customer orders, bills, ledgers, balances, collections, or financial records.
+5. Do not change existing accounting calculations.
+6. Do not change distributor authentication, provisioning, or tenant architecture unless a directly necessary synchronization correction requires it.
+7. Do not modify unrelated screens, UI designs, or business functionality.
+8. Do not delete existing data or historical preference documents.
+9. Do not deploy Firestore rules or application changes to production.
+10. Do not use paid Firebase services, Cloud Functions, Cloud Scheduler, VPS infrastructure, or external paid services.
+11. Do not repair unrelated startup issues or introduce unrelated refactoring.
+
+If any required correction would risk existing customer data, authentication, financial records, or application functionality, stop and document the issue rather than making an unsafe change.
+
+---
+
+# 2. PRESERVE THE EXISTING SEQUENCE FEATURE
+
+The existing functionality must remain intact.
+
+Distributors must continue to be able to:
+
+- Arrange their own product sequence.
+- Arrange their own customer sequence.
+- Use drag-and-drop on supported desktop interfaces.
+- Use Up/Down controls on mobile.
+- Save, cancel, and reset their arrangements.
+- See the correct sequence in Product Page and Customer Page.
+- See the same sequence in Order Entry.
+- See the same sequence in Tempo Sheet.
+- See the same sequence in applicable collection grids and Home Delivery lists.
+- Retain inactive products and customers in their saved ordering preferences where appropriate.
+- Have newly created products and customers appended to their existing arrangement.
+- Maintain completely separate ordering preferences across distributors.
+
+Preserve the 33 shared default products and existing distributor-specific custom product isolation.
+
+Do not introduce hardcoded product or customer counts.
+
+---
+
+# 3. FIX THE OFFLINE SYNCHRONIZATION ARCHITECTURE
+
+## 3.1 Introduce revision-based concurrency control
+
+The existing implementation writes `updated_at`, but does not compare timestamps or revisions.
+
+This must be corrected.
+
+Use a monotonically increasing integer revision on the authoritative preference document.
+
+Example document structure:
+
+- `distributor_id`
+- `product_order`
+- `customer_order`
+- `revision`
+- `updated_at`
+
+The initial revision should be handled safely for existing documents that do not yet contain a revision.
+
+Every accepted cloud update must increment the revision.
+
+Use Firestore transactions or another genuinely atomic compare-and-update mechanism supported by the existing Firebase SDK.
+
+Do not implement a simple read-then-write sequence outside a transaction. That would still allow two devices to overwrite each other between the read and write.
+
+## 3.2 Record the revision on which local edits are based
+
+When a distributor begins modifying preferences, preserve the last confirmed cloud revision as the local base revision.
+
+Persist the following information in a distributor-specific pending record:
+
+- Distributor ID.
+- Pending product sequence.
+- Pending customer sequence.
+- Base cloud revision.
+- Local change identifier or equivalent reliable identifier.
+- Pending synchronization status.
+
+Use the existing distributor-specific local storage architecture.
+
+Do not use one global pending preference key.
+
+Multiple local edits made before synchronization must update the pending desired sequence without silently replacing its original base revision.
+
+## 3.3 Reject stale offline updates
+
+Required scenario:
+
+1. Device A loads cloud revision 5.
+2. Device A goes offline and changes its sequence.
+3. Device B loads revision 5.
+4. Device B changes its sequence and successfully saves revision 6.
+5. Device A reconnects and attempts to upload its old pending changes based on revision 5.
+
+Expected result:
+
+- Device A must NOT overwrite revision 6.
+- The Firestore transaction must reject the stale update.
+- The newer cloud sequence must remain unchanged.
+- Device A must preserve its pending local changes until the conflict is resolved.
+- The application must clearly indicate that a newer arrangement exists on another device.
+
+Do not silently discard local changes.
+
+Do not automatically retry the same stale update against the new revision. That would defeat conflict protection.
+
+## 3.4 Provide explicit conflict resolution
+
+Provide a simple, clear conflict-resolution experience using the existing application's design language.
+
+The distributor must be able to:
+
+**Option A â€” Load latest cloud arrangement**
+
+- Discard the conflicting local pending arrangement only after explicit confirmation.
+- Load the latest cloud product and customer sequences.
+- Update local storage.
+- Clear the resolved pending state.
+
+**Option B â€” Keep my local arrangement**
+
+- Preserve the local desired sequences.
+- Refresh the current cloud revision.
+- Require an explicit decision to reapply the local arrangement against that latest revision.
+- Submit it through a new atomic transaction.
+- Increment the revision only if that transaction succeeds.
+
+Never automatically choose one device's arrangement over another after a detected conflict.
+
+The conflict UI must not block normal financial or order operations.
+
+---
+
+# 4. FIX THE SUPPRESSED FIRESTORE WRITE FAILURE
+
+The previous audit identified this dangerous pattern in `syncPreferencesToCloud()`:
+
+`await db.collection('settings').doc(...).set(payload, { merge: true }).catch(() => {});`
+
+This silently suppresses failure of the primary write.
+
+Correct the implementation.
+
+Required behavior:
+
+1. The authoritative primary transaction must report success or failure accurately.
+2. If the primary transaction fails because of network issues or permissions, preserve the pending local record.
+3. Never clear the pending flag just because a secondary write succeeded.
+4. Never report successful synchronization when the primary transaction did not commit.
+5. If the primary transaction encounters a revision conflict, enter conflict handling rather than treating it as a generic network failure.
+6. Preserve the pending record when the application closes before synchronization.
+7. Retry transient failures safely through existing synchronization triggers.
+8. Avoid infinite retry loops or repeated writes that can overwrite newer data.
+
+Distinguish clearly between:
+
+- Successful cloud synchronization.
+- Revision conflict.
+- Temporary network failure.
+- Permission/security failure.
+- Invalid local preference data.
+
+---
+
+# 5. RESOLVE THE TWO FIRESTORE PREFERENCE PATHS
+
+The audit identified:
+
+**Primary path:**
+`/settings/{distId}_preferences`
+
+**Secondary path:**
+`/distributor_preferences/{distId}`
+
+The primary path is currently read first and is the only path with an active real-time listener.
+
+Do not casually remove the secondary path.
+
+First inspect all application versions, source files, and relevant project code to determine whether any existing workflow still depends on it.
+
+Then implement a clearly documented compatibility strategy:
+
+1. `/settings/{distId}_preferences` must remain the single authoritative source for current sequence preferences.
+2. All revision-controlled sequence updates must go through the primary authoritative path.
+3. The secondary document must never override an existing primary document.
+4. If the primary document is missing, preserve the existing fallback behavior where safe, including compatibility with older preference documents.
+5. If backward compatibility requires maintaining the secondary document, treat it only as a best-effort compatibility mirror.
+6. A secondary mirror failure must not make a successfully committed primary transaction appear unsuccessful.
+7. A secondary mirror failure must not clear a pending primary synchronization operation.
+8. Document how legacy clients interact with the two paths.
+9. Avoid uncontrolled dual-source writes or conflicting real-time listeners.
+
+Do not delete or migrate existing preference documents as part of this task.
+
+If a safe compatibility strategy cannot be established, preserve the existing secondary path and document the limitation rather than risking legacy functionality.
+
+---
+
+# 6. REAL-TIME LISTENER PROTECTION
+
+Inspect the existing `onSnapshot` implementation.
+
+Correct it so that:
+
+- Incoming snapshots cannot overwrite unresolved local pending changes.
+- A snapshot with an older revision cannot replace a newer locally confirmed revision.
+- A snapshot from another session cannot affect the currently authenticated distributor.
+- Account switching cannot leak one distributor's preference state into another distributor's session.
+- Successfully resolved remote updates refresh the appropriate Product Page and Customer Page.
+- Existing Tempo Sheet and Order Entry sequence behavior remains consistent.
+- Listener cleanup continues to work on logout and distributor switching.
+
+Use the existing session-generation safeguards where appropriate.
+
+Avoid unnecessary UI rerendering.
+
+---
+
+# 7. FIRESTORE SECURITY RULES
+
+Inspect the actual current `firestore.rules`.
+
+Preserve strict distributor isolation.
+
+Required properties:
+
+- A distributor can read only their own preference document.
+- A distributor can update only their own preference document.
+- The trusted distributor identity must continue to come from authenticated server-side user profile data.
+- Client-provided distributor IDs must never establish authorization.
+- Unauthenticated requests must be rejected.
+- Shared `/products` must remain immutable to distributors.
+- Existing customer, order, ledger, and other tenant security boundaries must remain unchanged.
+
+If revision-related rule validation is necessary, implement the narrowest safe rule correction.
+
+Add tests for revision-related behavior and security boundaries.
+
+**IMPORTANT: Do not run `firebase deploy` or deploy any production rules.**
+
+Only validate using the local Firestore Emulator.
+
+Do not weaken existing security restrictions to make a test pass.
+
+---
+
+# 8. MANDATORY TESTING
+
+Do not rely only on mock tests.
+
+Use the genuine local Firestore Emulator with the actual project rules.
+
+Add a dedicated test file for preference synchronization if necessary.
+
+At minimum, execute and record these scenarios:
+
+### A. Revision handling
+
+1. Existing preference document without revision.
+2. First successful update.
+3. Revision increments exactly once per accepted update.
+4. Two clients attempt updates based on the same revision.
+5. Only one conflicting transaction succeeds.
+6. Failed transaction does not change cloud preferences.
+
+### B. Offline conflict handling
+
+7. Device A edits offline at revision 5.
+8. Device B updates successfully to revision 6.
+9. Device A reconnects.
+10. Device A's stale update is rejected.
+11. Device A's pending local sequence remains available.
+12. Device A can load the latest cloud sequence.
+13. Device A can explicitly reapply its local arrangement.
+14. Reapplication increments the revision correctly.
+
+### C. Failure handling
+
+15. Primary write fails because of network unavailability.
+16. Pending state remains intact.
+17. Secondary write succeeds while primary fails.
+18. Pending state is still retained.
+19. Primary succeeds but secondary mirror fails.
+20. Primary success is correctly reported.
+21. Application closes while changes are pending.
+22. Application restarts and resumes synchronization safely.
+
+### D. Real-time and session handling
+
+23. A newer snapshot updates a clean local device.
+24. A snapshot does not overwrite unresolved pending edits.
+25. An older snapshot cannot replace a newer revision.
+26. Distributor A logs out and Distributor B logs in.
+27. Distributor A's pending preferences cannot appear in Distributor B's session.
+28. Listeners are properly removed when switching accounts.
+
+### E. Existing application regression
+
+29. Product Page arrangement remains functional.
+30. Customer Page arrangement remains functional.
+31. Order Entry uses the correct product/customer sequences.
+32. Tempo Sheet uses the correct product/customer sequences.
+33. Collection grids preserve the correct order.
+34. Home Delivery lists preserve the correct customer order.
+35. New products and customers append correctly.
+36. The 33 shared default products remain unchanged.
+37. Distributor custom products remain isolated.
+38. Historical orders and financial data remain untouched.
+39. Existing crate calculations and Reports remain unchanged.
+40. Web and Android use identical updated application assets.
+
+Run the existing relevant regression suites as well.
+
+Do not inflate the final test count by simply adding repeated executions. Report:
+
+- Number of test executions.
+- Number of unique test cases.
+- Number of passed tests.
+- Number of failed tests.
+- Skipped tests and reasons.
+- Exact emulator and rules file used.
+- Actual test command and exit status.
+
+Include meaningful logs for the two-device stale-write scenario.
+
+---
+
+# 9. WEB AND ANDROID PARITY
+
+The Web and Android application must remain functionally identical.
+
+Inspect:
+
+`E:\Amrit\Amrit\frontend\public\app.js`
+
+and:
+
+`E:\Amrit\Amrit\android-app\app\src\main\assets\app.js`
+
+After implementation:
+
+- Ensure both contain the same final application logic.
+- Verify their SHA-256 checksums match.
+- Verify no older application asset remains embedded in the Android application.
+- Build a fresh debug APK using the existing project configuration.
+- Preserve the previous APK and its backup.
+- Report the new APK's exact path, size, and SHA-256 checksum.
+
+Do not overwrite or destroy the only known working APK.
+
+Do not claim a successful Android build unless the build command actually completes successfully.
+
+---
+
+# 10. FINAL ACCEPTANCE CRITERIA
+
+The task is complete only when:
+
+1. Stale offline preference updates cannot silently overwrite newer cloud revisions.
+2. Revision comparison is atomic.
+3. Local pending changes survive network failures and application restarts.
+4. Conflict resolution is explicit and reliable.
+5. Primary Firestore write failures are never silently swallowed.
+6. The authoritative preference path is clearly established.
+7. Secondary-path compatibility is handled safely.
+8. Real-time listeners cannot overwrite unresolved pending changes.
+9. Distributor isolation remains intact.
+10. All mandatory tests pass, with failures and skipped tests honestly reported.
+11. Web and Android assets match.
+12. A fresh debug APK is built successfully.
+13. Existing financial and operational workflows remain unchanged.
+
+If any acceptance criterion fails, do not label the implementation complete or production-ready.
+
+---
+
+# 11. FINAL DELIVERY REPORT
+
+Create:
+
+`E:\Amrit\Amrit\AMRIT_FINAL_SEQUENCE_SYNCHRONIZATION_REPORT.md`
+
+The report must contain:
+
+1. Executive summary.
+2. Original defects and their exact corrections.
+3. Final synchronization architecture.
+4. Revision-control implementation details.
+5. Offline conflict-resolution lifecycle.
+6. Pending-state and failure-retry behavior.
+7. Primary and secondary Firestore path compatibility.
+8. Security-rule changes, if any.
+9. Exact source files modified.
+10. Backup locations.
+11. Test names, results, unique count, and execution count.
+12. Firestore Emulator verification and rules checksum.
+13. Web/Android asset parity checksums.
+14. APK build result, location, size, and checksum.
+15. Remaining limitations, if any.
+16. Explicit production deployment status.
+
+Use actual implementation and execution evidence. Do not fabricate test results or claim verification based only on code inspection.
+
+## FINAL DEPLOYMENT RESTRICTION
+
+This task is for local implementation, local testing, and final delivery only.
+
+Do not deploy to Firebase production.
+
+Do not modify production Firestore documents.
+
+Do not release or distribute the APK.
+
+Do not perform any unrelated changes.
+
+**Final objective:** Finish the existing Amrit Milk product/customer sequence feature with reliable multi-device synchronization, safe offline behavior, strict distributor isolation, preserved financial integrity, and a verified Web/Android build. This is the final planned development task for this feature. Once the acceptance criteria are met, stop and deliver the report instead of proposing additional redesigns or unrelated improvements.
+</USER_REQUEST>
+<ADDITIONAL_METADATA>
+The current local time is: 2026-11-20T16:15:10+05:30.
+
+The user's current state is as follows:
+Active Document: e:\Amrit\Amrit\frontend\public\app.js (LANGUAGE_UNSPECIFIED)
+Cursor is on line: 9125
+Other open documents:
+- e:\Amrit\Amrit\docs\AMRIT_SEQUENCE_FINAL_SYNCHRONIZATION_REVIEW.md (LANGUAGE_UNSPECIFIED)
+- e:\Amrit\Amrit\docs\AMRIT_PRODUCT_CUSTOMER_SEQUENCE_IMPLEMENTATION_REPORT.md (LANGUAGE_UNSPECIFIED)
+</ADDITIONAL_METADATA>

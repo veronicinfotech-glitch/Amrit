@@ -7,7 +7,7 @@ class MemberController {
    */
   static async list(req, res) {
     try {
-      const centerId = req.centerId;
+      const centerId = req.centerId || req.body?.centerId || 1;
       const { search, status = 'active', limit = 100, offset = 0 } = req.query;
 
       let sql = `
@@ -56,7 +56,7 @@ class MemberController {
   static async getById(req, res) {
     try {
       const { id } = req.params;
-      const centerId = req.centerId;
+      const centerId = req.centerId || req.body?.centerId || 1;
 
       let member;
       if (isNaN(id)) {
@@ -120,11 +120,29 @@ class MemberController {
   }
 
   /**
+   * Helper to normalize and validate customer permanent shift
+   */
+  static normalizeShift(shiftVal, allowUndefined = true) {
+    if (shiftVal === undefined) {
+      return allowUndefined ? undefined : '';
+    }
+    if (shiftVal === null || typeof shiftVal === 'boolean' || typeof shiftVal === 'number') {
+      throw new Error(`Explicit invalid shift value '${shiftVal}'. Allowed shift values: 'સ', 'બ', 'both', ''`);
+    }
+    const raw = String(shiftVal).trim().toLowerCase();
+    if (['morning', 'સવાર', 'સ'].includes(raw)) return 'સ';
+    if (['evening', 'સાંજ', 'બ'].includes(raw)) return 'બ';
+    if (['both', 'both_shifts', 'સ+બ', 'બંને', 'all'].includes(raw)) return 'both';
+    if (raw === '') return '';
+    throw new Error(`Invalid shift value '${shiftVal}'. Allowed values: 'સ' (Morning), 'બ' (Evening), 'both' (Both), '' (Unconfigured).`);
+  }
+
+  /**
    * Create new member (Auto SWAT-XXXX ID generation)
    */
   static async create(req, res) {
     try {
-      const centerId = req.centerId;
+      const centerId = req.centerId || req.body?.centerId || 1;
       const {
         full_name,
         father_name,
@@ -138,11 +156,21 @@ class MemberController {
         ifsc_code,
         joining_date,
         default_milk_type = 'cow',
-        notes
+        notes,
+        shift = '',
+        show_in_home = 1,
+        shift_conflict_json = null
       } = req.body;
 
       if (!full_name || !mobile) {
         return res.status(400).json({ success: false, message: 'Full Name and Mobile number are required.' });
+      }
+
+      let validatedShift = '';
+      try {
+        validatedShift = MemberController.normalizeShift(shift, false);
+      } catch (e) {
+        return res.status(400).json({ success: false, message: e.message });
       }
 
       // Generate Auto Member Code: SWAT-0001 format
@@ -165,18 +193,20 @@ class MemberController {
         INSERT INTO members (
           center_id, member_code, full_name, father_name, mobile, alt_mobile,
           address, village, district, bank_name, bank_account_no, ifsc_code,
-          joining_date, default_milk_type, notes
-        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, COALESCE(?, DATE('now')), ?, ?)
+          joining_date, default_milk_type, notes, shift, show_in_home, shift_conflict_json
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, COALESCE(?, DATE('now')), ?, ?, ?, ?, ?)
       `, [
         centerId, member_code, full_name, father_name || null, mobile, alt_mobile || null,
         address || null, village || null, district || null, bank_name || null,
         bank_account_no || null, ifsc_code || null, joining_date || null,
-        default_milk_type, notes || null
+        default_milk_type, notes || null, validatedShift, show_in_home !== false ? 1 : 0, shift_conflict_json || null
       ]);
 
       const newMember = db.get('SELECT * FROM members WHERE id = ?', [result.lastInsertRowid]);
 
-      logAudit(centerId, req.user.id, req.user.full_name, 'CREATE', 'members', newMember.id, null, newMember, 'Registered new member', req);
+      if (req.user) {
+        logAudit(centerId, req.user.id, req.user.full_name, 'CREATE', 'members', newMember.id, null, newMember, 'Registered new member', req);
+      }
 
       res.status(201).json({
         success: true,
@@ -197,7 +227,7 @@ class MemberController {
   static async update(req, res) {
     try {
       const { id } = req.params;
-      const centerId = req.centerId;
+      const centerId = req.centerId || req.body?.centerId || 1;
       const oldMember = db.get('SELECT * FROM members WHERE id = ? AND center_id = ?', [id, centerId]);
 
       if (!oldMember) {
@@ -206,8 +236,26 @@ class MemberController {
 
       const {
         full_name, father_name, mobile, alt_mobile, address, village, district,
-        bank_name, bank_account_no, ifsc_code, status, default_milk_type, notes
+        bank_name, bank_account_no, ifsc_code, status, default_milk_type, notes,
+        shift, show_in_home, shift_conflict_json
       } = req.body;
+
+      let normalizedShift = oldMember.shift || '';
+      if (shift !== undefined) {
+        try {
+          normalizedShift = MemberController.normalizeShift(shift, false);
+        } catch (e) {
+          return res.status(400).json({ success: false, message: e.message });
+        }
+      }
+
+      const validatedShowInHome = (show_in_home !== undefined)
+        ? (show_in_home ? 1 : 0)
+        : (oldMember.show_in_home !== undefined ? oldMember.show_in_home : 1);
+
+      const validatedConflictJson = (shift_conflict_json !== undefined)
+        ? (shift_conflict_json ? (typeof shift_conflict_json === 'object' ? JSON.stringify(shift_conflict_json) : String(shift_conflict_json)) : null)
+        : oldMember.shift_conflict_json;
 
       db.run(`
         UPDATE members SET
@@ -224,16 +272,33 @@ class MemberController {
           status = COALESCE(?, status),
           default_milk_type = COALESCE(?, default_milk_type),
           notes = COALESCE(?, notes),
+          shift = ?,
+          show_in_home = ?,
+          shift_conflict_json = ?,
           updated_at = CURRENT_TIMESTAMP
         WHERE id = ? AND center_id = ?
       `, [
-        full_name, father_name, mobile, alt_mobile, address, village, district,
-        bank_name, bank_account_no, ifsc_code, status, default_milk_type, notes,
+        full_name !== undefined ? full_name : null,
+        father_name !== undefined ? father_name : null,
+        mobile !== undefined ? mobile : null,
+        alt_mobile !== undefined ? alt_mobile : null,
+        address !== undefined ? address : null,
+        village !== undefined ? village : null,
+        district !== undefined ? district : null,
+        bank_name !== undefined ? bank_name : null,
+        bank_account_no !== undefined ? bank_account_no : null,
+        ifsc_code !== undefined ? ifsc_code : null,
+        status !== undefined ? status : null,
+        default_milk_type !== undefined ? default_milk_type : null,
+        notes !== undefined ? notes : null,
+        normalizedShift, validatedShowInHome, validatedConflictJson,
         id, centerId
       ]);
 
       const updatedMember = db.get('SELECT * FROM members WHERE id = ?', [id]);
-      logAudit(centerId, req.user.id, req.user.full_name, 'UPDATE', 'members', id, oldMember, updatedMember, req.body.reason || 'Updated member details', req);
+      if (req.user) {
+        logAudit(centerId, req.user.id, req.user.full_name, 'UPDATE', 'members', id, oldMember, updatedMember, req.body.reason || 'Updated member details', req);
+      }
 
       res.json({ success: true, message: 'Member updated successfully', member: updatedMember });
     } catch (err) {
@@ -247,7 +312,7 @@ class MemberController {
   static async delete(req, res) {
     try {
       const { id } = req.params;
-      const centerId = req.centerId;
+      const centerId = req.centerId || req.body?.centerId || 1;
       const oldMember = db.get('SELECT * FROM members WHERE id = ? AND center_id = ?', [id, centerId]);
 
       if (!oldMember) {

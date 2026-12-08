@@ -1,0 +1,889 @@
+﻿================================================================================
+          AMRIT MILK â€” GENUINE FIRESTORE EMULATOR EXECUTION LOG
+================================================================================
+Timestamp: 2026-11-16T22:29:22+05:30
+Project: amrit-c0ccf
+Rules File Path: E:\Amrit\Amrit\firestore.rules
+Rules File SHA-256: 9DDECF0E34E417E2F3AA5BBD1B9A2C377281D7B0B0D646780BE2DF988816F96C
+Test Script Path: E:\Amrit\Amrit\security-correction\genuine_emulator_tests.js
+Test Script SHA-256: 43C92CF4F5398576F67AB9B5E7E7A4214CEA1B0FBB5BEEDF9D66C8C958C831D3
+Target: Google Cloud Firestore Emulator (Port 8080)
+================================================================================
+[36m[1mi  emulators:[22m[39m Starting emulators: firestore
+[36m[1mi  firestore:[22m[39m Firestore Emulator logging to [1mfirestore-debug.log[22m
+[32m[1m+  firestore:[22m[39m Firestore Emulator was started in standard edition.
+[32m[1m+  firestore:[22m[39m Firestore Emulator UI websocket is running on 9150.
+[36m[1mi [22m[39m Running script: [1mnode E:\Amrit\Amrit\security-correction\genuine_emulator_tests.js[22m
+================================================================================
+          AMRIT MILK — GENUINE FIRESTORE EMULATOR SECURITY TEST SUITE           
+================================================================================
+[Authoritative Rules] Absolute Path: E:\Amrit\Amrit\firestore.rules
+[Authoritative Rules] File Size: 40292 bytes
+[Authoritative Rules] SHA-256 Checksum: 9DDECF0E34E417E2F3AA5BBD1B9A2C377281D7B0B0D646780BE2DF988816F96C
+[Test Script] Absolute Path: E:\Amrit\Amrit\security-correction\genuine_emulator_tests.js
+[Test Script] SHA-256 Checksum: 43C92CF4F5398576F67AB9B5E7E7A4214CEA1B0FBB5BEEDF9D66C8C958C831D3
+[Execution] Timestamp: 2026-11-16T16:59:34.425Z
+[Execution] Emulator Project: demo-amrit-security-audit
+[Execution] Emulator Host & Port: 127.0.0.1:8080
+
+[Setup] @firebase/rules-unit-testing environment initialized successfully.
+
+[Setup] Seeding baseline test entities (users, roles, master records)...
+[Setup] Baseline entities seeded successfully.
+
+--- SUITE 1: AUTHENTICATION & CROSS-DISTRIBUTOR ISOLATION ---
+  Running: [FIRESTORE_EMULATOR | Auth & Isolation] Unauthenticated read on distributor_customers is DENIED ... [32mPASSED[0m
+  Running: [FIRESTORE_EMULATOR | Auth & Isolation] Unauthenticated read on orders is DENIED ... [32mPASSED[0m
+  Running: [FIRESTORE_EMULATOR | Auth & Isolation] Unauthenticated read on customer_ledger is DENIED ... [32mPASSED[0m
+  Running: [FIRESTORE_EMULATOR | Auth & Isolation] Distributor 2 CAN read their own customer ... [32mPASSED[0m
+  Running: [FIRESTORE_EMULATOR | Auth & Isolation] Distributor 2 CAN read their own order ... [32mPASSED[0m
+  Running: [FIRESTORE_EMULATOR | Auth & Isolation] Distributor 2 CAN read their own ledger entry ... [32mPASSED[0m
+  Running: [FIRESTORE_EMULATOR | Auth & Isolation] ADVERSARIAL: Distributor 1 reading Distributor 2 customer is DENIED ... [32mPASSED[0m
+  Running: [FIRESTORE_EMULATOR | Auth & Isolation] ADVERSARIAL: Distributor 1 reading Distributor 2 order is DENIED ... [32mPASSED[0m
+  Running: [FIRESTORE_EMULATOR | Auth & Isolation] ADVERSARIAL: Distributor 1 reading Distributor 2 ledger is DENIED ... [32mPASSED[0m
+  Running: [FIRESTORE_EMULATOR | Auth & Isolation] ADVERSARIAL: Distributor 1 updating Distributor 2 customer is DENIED ... [2026-11-16T16:59:42.688Z]  @firebase/firestore: Firestore (13.2.0): GrpcConnection RPC 'Write' stream 0x89daa19a error. Code: 7 Message: 7 PERMISSION_DENIED: 
+evaluation error at L188:24 for 'update' @ L188, false for 'update' @ L648, false for 'update' @ L188, false for 'update' @ L648
+[32mPASSED[0m
+  Running: [FIRESTORE_EMULATOR | Auth & Isolation] ADVERSARIAL: Inactive distributor reading customer is DENIED ... [32mPASSED[0m
+  Running: [FIRESTORE_EMULATOR | Auth & Isolation] ADVERSARIAL: Suspended distributor reading customer is DENIED ... [32mPASSED[0m
+
+--- SUITE 2: ADMIN FINANCIAL LOCKDOWN & ROLE TAMPERING ATTACKS ---
+  Running: [FIRESTORE_EMULATOR | Admin Lockdown] Admin reading distributor_customers is strictly DENIED ... [32mPASSED[0m
+  Running: [FIRESTORE_EMULATOR | Admin Lockdown] Admin reading distributor orders is strictly DENIED ... [32mPASSED[0m
+  Running: [FIRESTORE_EMULATOR | Admin Lockdown] Admin reading customer_ledger is strictly DENIED ... [32mPASSED[0m
+  Running: [FIRESTORE_EMULATOR | Admin Lockdown] Admin reading distributor reports subcollection is DENIED ... [32mPASSED[0m
+  Running: [FIRESTORE_EMULATOR | Admin Lockdown] Admin CAN read distributor operational directory ... [32mPASSED[0m
+  Running: [FIRESTORE_EMULATOR | Admin Lockdown] Admin CAN read audit logs ... [32mPASSED[0m
+  Running: [FIRESTORE_EMULATOR | Admin Lockdown] ADVERSARIAL: Admin with injected distributor_id in user doc CANNOT read financial records ... [32mPASSED[0m
+  Running: [FIRESTORE_EMULATOR | Admin Lockdown] ADVERSARIAL: Admin attempting to write to distributor_customers is DENIED ... [2026-11-16T16:59:43.408Z]  @firebase/firestore: Firestore (13.2.0): GrpcConnection RPC 'Write' stream 0x89daa19f error. Code: 7 Message: 7 PERMISSION_DENIED: 
+evaluation error at L159:24 for 'create' @ L159, false for 'create' @ L648, evaluation error at L188:24 for 'update' @ L188, false for 'update' @ L648, false for 'create' @ L159, false for 'create' @ L648
+[32mPASSED[0m
+  Running: [FIRESTORE_EMULATOR | Admin Lockdown] ADVERSARIAL: Admin attempting to modify own role to distributor is DENIED ... [2026-11-16T16:59:43.506Z]  @firebase/firestore: Firestore (13.2.0): GrpcConnection RPC 'Write' stream 0x89daa1a0 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+evaluation error at L119:24 for 'update' @ L119, false for 'update' @ L648, false for 'update' @ L119, false for 'update' @ L648
+[32mPASSED[0m
+  Running: [FIRESTORE_EMULATOR | Admin Lockdown] Master Admin reading distributor_customers is strictly DENIED ... [32mPASSED[0m
+  Running: [FIRESTORE_EMULATOR | Admin Lockdown] Master Admin reading distributor orders is strictly DENIED ... [32mPASSED[0m
+  Running: [FIRESTORE_EMULATOR | Admin Lockdown] Master Admin reading customer_ledger is strictly DENIED ... [32mPASSED[0m
+
+--- SUITE 2.5: PRIVATE USER PROFILE PROVISIONING & SECURITY RULES ---
+  Running: [REGISTRATION_RECOVERY | Profile Provisioning] Veronic Admin can provision new distributor user profile ... [32mPASSED[0m
+  Running: [REGISTRATION_RECOVERY | Profile Provisioning] ADVERSARIAL: Unauthenticated profile creation is DENIED ... [2026-11-16T16:59:44.098Z]  @firebase/firestore: Firestore (13.2.0): GrpcConnection RPC 'Write' stream 0x89daa1a3 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+false for 'create' @ L97, false for 'create' @ L648, false for 'update' @ L119, false for 'update' @ L648
+[32mPASSED[0m
+  Running: [REGISTRATION_RECOVERY | Profile Provisioning] ADVERSARIAL: User self-registration without Veronic Admin privilege is DENIED ... [2026-11-16T16:59:44.175Z]  @firebase/firestore: Firestore (13.2.0): GrpcConnection RPC 'Write' stream 0x89daa1a4 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+false for 'create' @ L97, false for 'create' @ L648, evaluation error at L119:24 for 'update' @ L119, false for 'update' @ L648, false for 'create' @ L97, false for 'create' @ L648
+[32mPASSED[0m
+  Running: [REGISTRATION_RECOVERY | Profile Provisioning] ADVERSARIAL: Self-registration attempting role 'admin' is DENIED ... [2026-11-16T16:59:44.205Z]  @firebase/firestore: Firestore (13.2.0): GrpcConnection RPC 'Write' stream 0x89daa1a5 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+false for 'create' @ L97, false for 'create' @ L648, evaluation error at L119:24 for 'update' @ L119, false for 'update' @ L648, false for 'create' @ L97, false for 'create' @ L648
+[32mPASSED[0m
+  Running: [REGISTRATION_RECOVERY | Profile Provisioning] ADVERSARIAL: User attempting to write to another user's profile UID is DENIED ... [2026-11-16T16:59:44.232Z]  @firebase/firestore: Firestore (13.2.0): GrpcConnection RPC 'Write' stream 0x89daa1a6 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+false for 'create' @ L97, false for 'create' @ L648, false for 'update' @ L119, false for 'update' @ L648
+[32mPASSED[0m
+  Running: [REGISTRATION_RECOVERY | Profile Provisioning] ADVERSARIAL: Distributor attempting to modify own distributor_id or role is DENIED ... [2026-11-16T16:59:44.302Z]  @firebase/firestore: Firestore (13.2.0): GrpcConnection RPC 'Write' stream 0x89daa1a7 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+evaluation error at L119:24 for 'update' @ L119, false for 'update' @ L648, false for 'update' @ L119, false for 'update' @ L648
+[2026-11-16T16:59:44.331Z]  @firebase/firestore: Firestore (13.2.0): GrpcConnection RPC 'Write' stream 0x89daa1a8 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+evaluation error at L119:24 for 'update' @ L119, false for 'update' @ L648, false for 'update' @ L119, false for 'update' @ L648
+[2026-11-16T16:59:44.363Z]  @firebase/firestore: Firestore (13.2.0): GrpcConnection RPC 'Write' stream 0x89daa1a9 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+evaluation error at L119:24 for 'update' @ L119, false for 'update' @ L648, false for 'update' @ L119, false for 'update' @ L648
+[32mPASSED[0m
+  Running: [REGISTRATION_RECOVERY | Profile Provisioning] Distributor updating own permitted profile fields (full_name, mobile) SUCCEEDS ... [32mPASSED[0m
+  Running: [REGISTRATION_RECOVERY | Profile Provisioning] Veronic Admin can suspend distributor account (status: 'suspended') ... [32mPASSED[0m
+  Running: [REGISTRATION_RECOVERY | Profile Provisioning] Veronic Admin can provision default customer in distributor_customers ... [32mPASSED[0m
+  Running: [REGISTRATION_RECOVERY | Profile Provisioning] ADVERSARIAL: Obsolete prior admin UID (dJ1wfg14SYZURcYsT4aigCa0Uu33) is flatly DENIED master privileges ... [2026-11-16T16:59:44.608Z]  @firebase/firestore: Firestore (13.2.0): GrpcConnection RPC 'Write' stream 0x89daa1ab error. Code: 7 Message: 7 PERMISSION_DENIED: 
+false for 'create' @ L97, false for 'create' @ L648, false for 'update' @ L119, false for 'update' @ L648
+[32mPASSED[0m
+  Running: [REGISTRATION_RECOVERY | Profile Provisioning] ADVERSARIAL: Matching email (amrit.veronic@gmail.com) with unauthorized UID is flatly DENIED master privileges ... [2026-11-16T16:59:44.727Z]  @firebase/firestore: Firestore (13.2.0): GrpcConnection RPC 'Write' stream 0x89daa1ac error. Code: 7 Message: 7 PERMISSION_DENIED: 
+false for 'create' @ L97, false for 'create' @ L648, false for 'update' @ L119, false for 'update' @ L648
+[32mPASSED[0m
+  Running: [REGISTRATION_RECOVERY | Profile Provisioning] ADVERSARIAL: Inactive profile cannot access distributor data ... [2026-11-16T16:59:44.811Z]  @firebase/firestore: Firestore (13.2.0): GrpcConnection RPC 'Write' stream 0x89daa1ad error. Code: 7 Message: 7 PERMISSION_DENIED: 
+evaluation error at L297:24 for 'create' @ L297, false for 'create' @ L648, false for 'update' @ L328, false for 'update' @ L648, false for 'create' @ L297, false for 'create' @ L648
+[32mPASSED[0m
+
+--- SUITE 2.6: DECOMMISSIONED LEGACY LICENSING & SUBSCRIPTION REJECTION ---
+  Running: [FIRESTORE_EMULATOR | Legacy Licensing Decommissioning] ADVERSARIAL: Unauthenticated read from activation_codes is DENIED ... [32mPASSED[0m
+  Running: [FIRESTORE_EMULATOR | Legacy Licensing Decommissioning] ADVERSARIAL: Authenticated distributor read from activation_codes is DENIED ... [32mPASSED[0m
+  Running: [FIRESTORE_EMULATOR | Legacy Licensing Decommissioning] ADVERSARIAL: Admin write to legacy activation_codes is unconditionally DENIED ... [2026-11-16T16:59:44.934Z]  @firebase/firestore: Firestore (13.2.0): GrpcConnection RPC 'Write' stream 0x89daa1a2 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+false for 'create' @ L72, false for 'create' @ L648, false for 'update' @ L72, false for 'update' @ L648
+[32mPASSED[0m
+  Running: [FIRESTORE_EMULATOR | Legacy Licensing Decommissioning] ADVERSARIAL: Distributor writing to activation_codes is DENIED ... [2026-11-16T16:59:44.967Z]  @firebase/firestore: Firestore (13.2.0): GrpcConnection RPC 'Write' stream 0x89daa1b0 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+false for 'create' @ L72, false for 'create' @ L648, false for 'update' @ L72, false for 'update' @ L648
+[32mPASSED[0m
+  Running: [FIRESTORE_EMULATOR | Legacy Licensing Decommissioning] ADVERSARIAL: Unauthenticated read from validation_codes is DENIED ... [32mPASSED[0m
+  Running: [FIRESTORE_EMULATOR | Legacy Licensing Decommissioning] ADVERSARIAL: Regular distributor read from validation_codes is DENIED ... [32mPASSED[0m
+  Running: [FIRESTORE_EMULATOR | Legacy Licensing Decommissioning] ADVERSARIAL: Admin creating legacy validation_codes is unconditionally DENIED ... [2026-11-16T16:59:45.020Z]  @firebase/firestore: Firestore (13.2.0): GrpcConnection RPC 'Write' stream 0x89daa1b1 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+false for 'create' @ L76, false for 'create' @ L648, false for 'update' @ L76, false for 'update' @ L648
+[32mPASSED[0m
+  Running: [FIRESTORE_EMULATOR | Legacy Licensing Decommissioning] ADVERSARIAL: Unauthenticated read from subscriptions is DENIED ... [32mPASSED[0m
+  Running: [FIRESTORE_EMULATOR | Legacy Licensing Decommissioning] ADVERSARIAL: Distributor writing to subscriptions is DENIED ... [2026-11-16T16:59:45.069Z]  @firebase/firestore: Firestore (13.2.0): GrpcConnection RPC 'Write' stream 0x89daa1b2 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+false for 'create' @ L80, false for 'create' @ L648, false for 'update' @ L80, false for 'update' @ L648
+[32mPASSED[0m
+  Running: [FIRESTORE_EMULATOR | Legacy Licensing Decommissioning] ADVERSARIAL: Activating subscription with Master VIP code pattern is DENIED ... [2026-11-16T16:59:45.088Z]  @firebase/firestore: Firestore (13.2.0): GrpcConnection RPC 'Write' stream 0x89daa1b3 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+false for 'create' @ L80, false for 'create' @ L648, false for 'update' @ L80, false for 'update' @ L648
+[32mPASSED[0m
+  Running: [FIRESTORE_EMULATOR | Legacy Licensing Decommissioning] ADVERSARIAL: Admin creating legacy subscriptions is unconditionally DENIED ... [2026-11-16T16:59:45.116Z]  @firebase/firestore: Firestore (13.2.0): GrpcConnection RPC 'Write' stream 0x89daa1b4 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+false for 'create' @ L80, false for 'create' @ L648, false for 'update' @ L80, false for 'update' @ L648
+[32mPASSED[0m
+  Running: [FIRESTORE_EMULATOR | Legacy Licensing Decommissioning] ADVERSARIAL: Updates and deletions on legacy licensing collections are DENIED ... [2026-11-16T16:59:45.144Z]  @firebase/firestore: Firestore (13.2.0): GrpcConnection RPC 'Write' stream 0x89daa1b5 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+false for 'delete' @ L76, false for 'delete' @ L648
+[2026-11-16T16:59:45.165Z]  @firebase/firestore: Firestore (13.2.0): GrpcConnection RPC 'Write' stream 0x89daa1b6 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+false for 'delete' @ L80, false for 'delete' @ L648
+[32mPASSED[0m
+  Running: [FIRESTORE_EMULATOR | Licensing & Validation] Veronic Admin can append privileged actions to admin_audit_logs ... [32mPASSED[0m
+  Running: [FIRESTORE_EMULATOR | Licensing & Validation] ADVERSARIAL: Regular distributor writing to admin_audit_logs is DENIED ... [2026-11-16T16:59:45.221Z]  @firebase/firestore: Firestore (13.2.0): GrpcConnection RPC 'Write' stream 0x89daa1b8 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+false for 'create' @ L86, false for 'create' @ L648, false for 'update' @ L89, false for 'update' @ L648
+[32mPASSED[0m
+  Running: [FIRESTORE_EMULATOR | Licensing & Validation] ADVERSARIAL: User attempting self-registration as 'veronic_admin' is DENIED ... [2026-11-16T16:59:45.306Z]  @firebase/firestore: Firestore (13.2.0): GrpcConnection RPC 'Write' stream 0x89daa1b9 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+false for 'create' @ L97, false for 'create' @ L648, evaluation error at L119:24 for 'update' @ L119, false for 'update' @ L648, false for 'create' @ L97, false for 'create' @ L648
+[32mPASSED[0m
+  Running: [FIRESTORE_EMULATOR | Product Editing Rules] Distributor updating distributor_products with integer product_id SUCCEEDS ... [32mPASSED[0m
+  Running: [FIRESTORE_EMULATOR | Product Editing Rules] ADVERSARIAL: Distributor updating product with packet_size 0 is DENIED ... [2026-11-16T16:59:45.407Z]  @firebase/firestore: Firestore (13.2.0): GrpcConnection RPC 'Write' stream 0x89daa1ba error. Code: 7 Message: 7 PERMISSION_DENIED: 
+false for 'create' @ L623, false for 'create' @ L648, false for 'update' @ L623, false for 'update' @ L648
+[32mPASSED[0m
+  Running: [FIRESTORE_EMULATOR | Product Editing Rules] ADVERSARIAL: Distributor updating product with negative price is DENIED ... [2026-11-16T16:59:45.443Z]  @firebase/firestore: Firestore (13.2.0): GrpcConnection RPC 'Write' stream 0x89daa1bb error. Code: 7 Message: 7 PERMISSION_DENIED: 
+false for 'create' @ L623, false for 'create' @ L648, false for 'update' @ L623, false for 'update' @ L648
+[32mPASSED[0m
+  Running: [FIRESTORE_EMULATOR | Product Editing Rules] ADVERSARIAL: DIST-02 tampering with DIST-01 product catalog is DENIED ... [2026-11-16T16:59:45.522Z]  @firebase/firestore: Firestore (13.2.0): GrpcConnection RPC 'Write' stream 0x89daa1bc error. Code: 7 Message: 7 PERMISSION_DENIED: 
+evaluation error at L623:32 for 'create' @ L623, false for 'create' @ L648, evaluation error at L623:32 for 'update' @ L623, false for 'update' @ L648, false for 'update' @ L623, false for 'update' @ L648
+[32mPASSED[0m
+
+--- SUITE 2.7: GENUINE FIRESTORE EMULATOR CONCURRENCY & TRANSACTIONAL PROVISIONING MATRIX ---
+  Running: [REGISTRATION_RECOVERY | Provisioning Concurrency] Two simultaneous provisioning operations for same distributor resolve without duplicates ... [32mPASSED[0m
+  Running: [REGISTRATION_RECOVERY | Provisioning Concurrency] Transaction conflict and retry: concurrent conflicting writes to same customer document resolve cleanly ... [32mPASSED[0m
+  Running: [REGISTRATION_RECOVERY | Provisioning Concurrency] Provisioning produces exactly 29 default customers with zero orphans or duplicates ... [32mPASSED[0m
+  Running: [REGISTRATION_RECOVERY | Provisioning Concurrency] Preservation of customized customer names, phone numbers, and opening balances during provisioning ... [32mPASSED[0m
+  Running: [REGISTRATION_RECOVERY | Provisioning Concurrency] Preservation of inactive customer tombstones (soft-deleted customers never resurrected) ... [32mPASSED[0m
+  Running: [REGISTRATION_RECOVERY | Provisioning Concurrency] Preservation of existing custom non-default customer records during provisioning ... [32mPASSED[0m
+  Running: [REGISTRATION_RECOVERY | Provisioning Concurrency] ADVERSARIAL: Cross-distributor customer provisioning is DENIED ... [2026-11-16T16:59:51.743Z]  @firebase/firestore: Firestore (13.2.0): GrpcConnection RPC 'Write' stream 0x89daa27a error. Code: 7 Message: 7 PERMISSION_DENIED: 
+evaluation error at L159:24 for 'create' @ L159, false for 'create' @ L648, evaluation error at L188:24 for 'update' @ L188, false for 'update' @ L648, false for 'create' @ L159, false for 'create' @ L648
+[2026-11-16T16:59:51.773Z]  @firebase/firestore: Firestore (13.2.0): GrpcConnection RPC 'Write' stream 0x89daa27b error. Code: 7 Message: 7 PERMISSION_DENIED: 
+false for 'create' @ L159, false for 'create' @ L648, evaluation error at L188:24 for 'update' @ L188, false for 'update' @ L648, false for 'create' @ L159, false for 'create' @ L648
+[32mPASSED[0m
+  Running: [REGISTRATION_RECOVERY | Provisioning Concurrency] ADVERSARIAL: Unauthorized provisioning attempts (unauth, placeholder UID, imposter email) are DENIED ... [2026-11-16T16:59:51.846Z]  @firebase/firestore: Firestore (13.2.0): GrpcConnection RPC 'Write' stream 0x89daa27c error. Code: 7 Message: 7 PERMISSION_DENIED: 
+false for 'create' @ L159, false for 'create' @ L648, false for 'update' @ L188, false for 'update' @ L648
+[2026-11-16T16:59:51.979Z]  @firebase/firestore: Firestore (13.2.0): GrpcConnection RPC 'Write' stream 0x89daa27d error. Code: 7 Message: 7 PERMISSION_DENIED: 
+evaluation error at L159:24 for 'create' @ L159, false for 'create' @ L648, evaluation error at L188:24 for 'update' @ L188, false for 'update' @ L648, Property role is undefined on object. for 'create' @ L159, false for 'create' @ L648
+[2026-11-16T16:59:52.075Z]  @firebase/firestore: Firestore (13.2.0): GrpcConnection RPC 'Write' stream 0x89daa27e error. Code: 7 Message: 7 PERMISSION_DENIED: 
+evaluation error at L159:24 for 'create' @ L159, false for 'create' @ L648, evaluation error at L188:24 for 'update' @ L188, false for 'update' @ L648, Property role is undefined on object. for 'create' @ L159, false for 'create' @ L648
+[32mPASSED[0m
+
+--- SUITE 3: OPENING BALANCE CREATION & ATOMICITY ---
+  Running: [FIRESTORE_EMULATOR | Opening Balance] Zero opening balance customer creation SUCCEEDS ... [32mPASSED[0m
+  Running: [FIRESTORE_EMULATOR | Opening Balance] ADVERSARIAL: Non-zero opening balance without matching ledger is REJECTED ... [2026-11-16T16:59:52.137Z]  @firebase/firestore: Firestore (13.2.0): GrpcConnection RPC 'Write' stream 0x89daa27f error. Code: 7 Message: 7 PERMISSION_DENIED: 
+evaluation error at L159:24 for 'create' @ L159, false for 'create' @ L648, evaluation error at L188:24 for 'update' @ L188, false for 'update' @ L648, false for 'create' @ L159, false for 'create' @ L648
+[32mPASSED[0m
+  Running: [FIRESTORE_EMULATOR | Opening Balance] Atomic non-zero opening balance with matching ledger SUCCEEDS ... [32mPASSED[0m
+  Running: [FIRESTORE_EMULATOR | Opening Balance] ADVERSARIAL: Opening balance with mismatched ledger amount is REJECTED ... [2026-11-16T16:59:52.218Z]  @firebase/firestore: Firestore (13.2.0): GrpcConnection RPC 'Write' stream 0x89daa280 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+evaluation error at L159:24 for 'create' @ L159, false for 'create' @ L648, evaluation error at L188:24 for 'update' @ L188, false for 'update' @ L648, evaluation error at L459:24 for 'create' @ L459, false for 'create' @ L648, false for 'update' @ L468, false for 'update' @ L648, false for 'create' @ L459, false for 'create' @ L648
+[32mPASSED[0m
+  Running: [FIRESTORE_EMULATOR | Opening Balance] ADVERSARIAL: Opening balance in default_customers master is REJECTED ... [2026-11-16T16:59:52.239Z]  @firebase/firestore: Firestore (13.2.0): GrpcConnection RPC 'Write' stream 0x89daa281 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+false for 'create' @ L648, false for 'update' @ L648
+[32mPASSED[0m
+
+--- SUITE 4: ZERO-ORPHAN TRANSACTION COUPLING & ACCOUNTING ENGINE ---
+  Running: [FIRESTORE_EMULATOR | Accounting Engine] Scenario A: Credit Order (₹500, ₹0 paid) coupled with gross Baki ledger SUCCEEDS ... [32mPASSED[0m
+  Running: [FIRESTORE_EMULATOR | Accounting Engine] Scenario D: Standalone Collection Payment (₹400) coupled with Jama ledger SUCCEEDS ... [32mPASSED[0m
+  Running: [FIRESTORE_EMULATOR | Accounting Engine] Scenario B: Partial-payment order (₹500 order, ₹200 cash) coupled with Baki+Jama ledgers SUCCEEDS ... [32mPASSED[0m
+  Running: [FIRESTORE_EMULATOR | Accounting Engine] Scenario C: Fully cash-paid order (₹500, ₹500 paid) coupled with Baki+Jama ledgers SUCCEEDS ... [32mPASSED[0m
+  Running: [FIRESTORE_EMULATOR | Accounting Engine] ADVERSARIAL: Combined order missing Baki ledger is REJECTED ... [2026-11-16T16:59:52.827Z]  @firebase/firestore: Firestore (13.2.0): GrpcConnection RPC 'Write' stream 0x89daa282 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+evaluation error at L297:24 for 'create' @ L297, false for 'create' @ L648, false for 'update' @ L328, false for 'update' @ L648, evaluation error at L427:24 for 'create' @ L427, false for 'create' @ L648, false for 'update' @ L450, false for 'update' @ L648, evaluation error at L459:24 for 'create' @ L459, false for 'create' @ L648, false for 'update' @ L468, false for 'update' @ L648, evaluation error at L188:24 for 'update' @ L188, false for 'update' @ L648, false for 'create' @ L297, false for 'create' @ L648
+[32mPASSED[0m
+  Running: [FIRESTORE_EMULATOR | Accounting Engine] ADVERSARIAL: Combined order missing Jama ledger is REJECTED ... [2026-11-16T16:59:52.899Z]  @firebase/firestore: Firestore (13.2.0): GrpcConnection RPC 'Write' stream 0x89daa283 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+evaluation error at L297:24 for 'create' @ L297, false for 'create' @ L648, false for 'update' @ L328, false for 'update' @ L648, evaluation error at L427:24 for 'create' @ L427, false for 'create' @ L648, false for 'update' @ L450, false for 'update' @ L648, evaluation error at L459:24 for 'create' @ L459, false for 'create' @ L648, false for 'update' @ L468, false for 'update' @ L648, evaluation error at L188:24 for 'update' @ L188, false for 'update' @ L648, false for 'update' @ L188, false for 'update' @ L648
+[32mPASSED[0m
+  Running: [FIRESTORE_EMULATOR | Accounting Engine] ADVERSARIAL: Combined order missing payment receipt is REJECTED ... [2026-11-16T16:59:52.985Z]  @firebase/firestore: Firestore (13.2.0): GrpcConnection RPC 'Write' stream 0x89daa284 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+evaluation error at L297:24 for 'create' @ L297, false for 'create' @ L648, false for 'update' @ L328, false for 'update' @ L648, evaluation error at L459:24 for 'create' @ L459, false for 'create' @ L648, false for 'update' @ L468, false for 'update' @ L648, evaluation error at L459:24 for 'create' @ L459, false for 'create' @ L648, false for 'update' @ L468, false for 'update' @ L648, evaluation error at L188:24 for 'update' @ L188, false for 'update' @ L648, false for 'update' @ L188, false for 'update' @ L648
+[32mPASSED[0m
+  Running: [FIRESTORE_EMULATOR | Accounting Engine] ADVERSARIAL: Combined order with mismatched payment amount is REJECTED ... [2026-11-16T16:59:53.041Z]  @firebase/firestore: Firestore (13.2.0): GrpcConnection RPC 'Write' stream 0x89daa285 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+evaluation error at L297:24 for 'create' @ L297, false for 'create' @ L648, false for 'update' @ L328, false for 'update' @ L648, evaluation error at L427:24 for 'create' @ L427, false for 'create' @ L648, false for 'update' @ L450, false for 'update' @ L648, evaluation error at L459:24 for 'create' @ L459, false for 'create' @ L648, false for 'update' @ L468, false for 'update' @ L648, evaluation error at L459:24 for 'create' @ L459, false for 'create' @ L648, false for 'update' @ L468, false for 'update' @ L648, evaluation error at L188:24 for 'update' @ L188, false for 'update' @ L648, false for 'update' @ L188, false for 'update' @ L648
+[32mPASSED[0m
+  Running: [FIRESTORE_EMULATOR | Zero-Orphan Coupling] ADVERSARIAL: Order created without matching baki ledger is REJECTED ... [2026-11-16T16:59:53.062Z]  @firebase/firestore: Firestore (13.2.0): GrpcConnection RPC 'Write' stream 0x89daa286 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+evaluation error at L297:24 for 'create' @ L297, false for 'create' @ L648, false for 'update' @ L328, false for 'update' @ L648, false for 'create' @ L297, false for 'create' @ L648
+[32mPASSED[0m
+  Running: [FIRESTORE_EMULATOR | Zero-Orphan Coupling] ADVERSARIAL: Order referencing another customer's ledger is REJECTED ... [2026-11-16T16:59:53.102Z]  @firebase/firestore: Firestore (13.2.0): GrpcConnection RPC 'Write' stream 0x89daa287 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+evaluation error at L297:24 for 'create' @ L297, false for 'create' @ L648, false for 'update' @ L328, false for 'update' @ L648, evaluation error at L459:24 for 'create' @ L459, false for 'create' @ L648, false for 'update' @ L468, false for 'update' @ L648, evaluation error at L188:24 for 'update' @ L188, false for 'update' @ L648, false for 'create' @ L297, false for 'create' @ L648
+[32mPASSED[0m
+  Running: [FIRESTORE_EMULATOR | Zero-Orphan Coupling] ADVERSARIAL: Payment created without matching jama ledger is REJECTED ... [2026-11-16T16:59:53.131Z]  @firebase/firestore: Firestore (13.2.0): GrpcConnection RPC 'Write' stream 0x89daa288 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+evaluation error at L427:24 for 'create' @ L427, false for 'create' @ L648, false for 'update' @ L450, false for 'update' @ L648, false for 'create' @ L427, false for 'create' @ L648
+[32mPASSED[0m
+  Running: [FIRESTORE_EMULATOR | Accounting Engine] ADVERSARIAL: Order item arithmetic mismatch (qty * rate != amount) is REJECTED ... [2026-11-16T16:59:53.157Z]  @firebase/firestore: Firestore (13.2.0): GrpcConnection RPC 'Write' stream 0x89daa289 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+false for 'create' @ L297, false for 'create' @ L648, false for 'update' @ L328, false for 'update' @ L648
+[32mPASSED[0m
+  Running: [FIRESTORE_EMULATOR | Accounting Engine] ADVERSARIAL: Order item sum mismatch (sum(items.amount) != total_amount) is REJECTED ... [2026-11-16T16:59:53.175Z]  @firebase/firestore: Firestore (13.2.0): GrpcConnection RPC 'Write' stream 0x89daa28a error. Code: 7 Message: 7 PERMISSION_DENIED: 
+false for 'create' @ L297, false for 'create' @ L648, false for 'update' @ L328, false for 'update' @ L648
+[32mPASSED[0m
+
+--- SUITE 5: CRYPTOGRAPHIC LEDGER LOCK & REPLAY ATTACK PREVENTION ---
+  Running: [FIRESTORE_EMULATOR | Ledger Lock] ADVERSARIAL: Reusing an existing committed ledger ID to reduce balance again is REJECTED ... [2026-11-16T16:59:53.205Z]  @firebase/firestore: Firestore (13.2.0): GrpcConnection RPC 'Write' stream 0x89daa28b error. Code: 7 Message: 7 PERMISSION_DENIED: 
+evaluation error at L188:24 for 'update' @ L188, false for 'update' @ L648, false for 'update' @ L188, false for 'update' @ L648
+[32mPASSED[0m
+  Running: [FIRESTORE_EMULATOR | Ledger Lock] ADVERSARIAL: Creating ledger without valid source transaction is REJECTED ... [2026-11-16T16:59:53.228Z]  @firebase/firestore: Firestore (13.2.0): GrpcConnection RPC 'Write' stream 0x89daa28c error. Code: 7 Message: 7 PERMISSION_DENIED: 
+evaluation error at L459:24 for 'create' @ L459, false for 'create' @ L648, false for 'update' @ L468, false for 'update' @ L648, evaluation error at L188:24 for 'update' @ L188, false for 'update' @ L648, false for 'create' @ L459, false for 'create' @ L648
+[32mPASSED[0m
+  Running: [FIRESTORE_EMULATOR | Ledger Lock] ADVERSARIAL: Modifying an existing ledger entry is REJECTED (append-only) ... [2026-11-16T16:59:53.238Z]  @firebase/firestore: Firestore (13.2.0): GrpcConnection RPC 'Write' stream 0x89daa28d error. Code: 7 Message: 7 PERMISSION_DENIED: 
+false for 'update' @ L468, false for 'update' @ L648
+[32mPASSED[0m
+  Running: [FIRESTORE_EMULATOR | Ledger Lock] ADVERSARIAL: Deleting an existing ledger entry is REJECTED (append-only) ... [2026-11-16T16:59:53.249Z]  @firebase/firestore: Firestore (13.2.0): GrpcConnection RPC 'Write' stream 0x89daa28e error. Code: 7 Message: 7 PERMISSION_DENIED: 
+false for 'delete' @ L468, false for 'delete' @ L648
+[32mPASSED[0m
+
+--- SUITE 6: CONTROLLED ORDER REVERSALS & MULTI-REVERSAL CAPS ---
+  Running: [FIRESTORE_EMULATOR | Order Reversals] Valid first partial order reversal (amount 200 of 600) SUCCEEDS ... [32mPASSED[0m
+  Running: [FIRESTORE_EMULATOR | Order Reversals] Valid second partial reversal (additional 300, cumulative 500 of 600) SUCCEEDS ... [32mPASSED[0m
+  Running: [FIRESTORE_EMULATOR | Order Reversals] Valid third partial reversal (additional 100, cumulative 600 of 600) SUCCEEDS ... [32mPASSED[0m
+  Running: [FIRESTORE_EMULATOR | Order Reversals] ADVERSARIAL: Fourth partial reversal exceeding original grand total (cumulative 601 > 600) is REJECTED ... [2026-11-16T16:59:53.479Z]  @firebase/firestore: Firestore (13.2.0): GrpcConnection RPC 'Write' stream 0x89daa28f error. Code: 7 Message: 7 PERMISSION_DENIED: 
+evaluation error at L297:24 for 'create' @ L297, false for 'create' @ L648, false for 'update' @ L328, false for 'update' @ L648, evaluation error at L405:24 for 'update' @ L405, false for 'update' @ L648, evaluation error at L459:24 for 'create' @ L459, false for 'create' @ L648, false for 'update' @ L468, false for 'update' @ L648, evaluation error at L188:24 for 'update' @ L188, false for 'update' @ L648, false for 'update' @ L405, false for 'update' @ L648
+[32mPASSED[0m
+  Running: [FIRESTORE_EMULATOR | Order Reversals] ADVERSARIAL: Standalone reversal tracker creation without reversal order is REJECTED ... [2026-11-16T16:59:53.501Z]  @firebase/firestore: Firestore (13.2.0): GrpcConnection RPC 'Write' stream 0x89daa290 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+evaluation error at L391:24 for 'create' @ L391, false for 'create' @ L648, evaluation error at L405:24 for 'update' @ L405, false for 'update' @ L648, false for 'create' @ L391, false for 'create' @ L648
+[32mPASSED[0m
+  Running: [FIRESTORE_EMULATOR | Order Reversals] ADVERSARIAL: Standalone reversal tracker update without reversal order is REJECTED ... [2026-11-16T16:59:53.519Z]  @firebase/firestore: Firestore (13.2.0): GrpcConnection RPC 'Write' stream 0x89daa291 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+evaluation error at L405:24 for 'update' @ L405, false for 'update' @ L648, false for 'update' @ L405, false for 'update' @ L648
+[32mPASSED[0m
+  Running: [FIRESTORE_EMULATOR | Order Reversals] ADVERSARIAL: Tracker increment mismatched with reversal order amount is REJECTED ... [2026-11-16T16:59:53.563Z]  @firebase/firestore: Firestore (13.2.0): GrpcConnection RPC 'Write' stream 0x89daa292 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+evaluation error at L297:24 for 'create' @ L297, false for 'create' @ L648, false for 'update' @ L328, false for 'update' @ L648, evaluation error at L391:24 for 'create' @ L391, false for 'create' @ L648, evaluation error at L405:24 for 'update' @ L405, false for 'update' @ L648, evaluation error at L459:24 for 'create' @ L459, false for 'create' @ L648, false for 'update' @ L468, false for 'update' @ L648, evaluation error at L188:24 for 'update' @ L188, false for 'update' @ L648, false for 'update' @ L188, false for 'update' @ L648, false for 'create' @ L459, false for 'create' @ L648, false for 'create' @ L297, false for 'create' @ L648
+[32mPASSED[0m
+  Running: [FIRESTORE_EMULATOR | Order Reversals] ADVERSARIAL: Reusing an existing reversal order ID to update tracker is REJECTED ... [2026-11-16T16:59:53.577Z]  @firebase/firestore: Firestore (13.2.0): GrpcConnection RPC 'Write' stream 0x89daa293 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+evaluation error at L405:24 for 'update' @ L405, false for 'update' @ L648, false for 'update' @ L405, false for 'update' @ L648
+[32mPASSED[0m
+  Running: [FIRESTORE_EMULATOR | Order Reversals] ADVERSARIAL: Reversal order created without corresponding reversal tracker is REJECTED ... [2026-11-16T16:59:53.603Z]  @firebase/firestore: Firestore (13.2.0): GrpcConnection RPC 'Write' stream 0x89daa294 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+evaluation error at L297:24 for 'create' @ L297, false for 'create' @ L648, false for 'update' @ L328, false for 'update' @ L648, evaluation error at L459:24 for 'create' @ L459, false for 'create' @ L648, false for 'update' @ L468, false for 'update' @ L648, false for 'create' @ L297, false for 'create' @ L648
+[32mPASSED[0m
+  Running: [FIRESTORE_EMULATOR | Order Reversals] ADVERSARIAL: Cross-distributor order reversal is REJECTED ... [2026-11-16T16:59:53.625Z]  @firebase/firestore: Firestore (13.2.0): GrpcConnection RPC 'Write' stream 0x89daa295 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+evaluation error at L297:24 for 'create' @ L297, false for 'create' @ L648, false for 'update' @ L328, false for 'update' @ L648, evaluation error at L405:24 for 'update' @ L405, false for 'update' @ L648, evaluation error at L459:24 for 'create' @ L459, false for 'create' @ L648, false for 'update' @ L468, false for 'update' @ L648, false for 'update' @ L405, false for 'update' @ L648
+[32mPASSED[0m
+  Running: [FIRESTORE_EMULATOR | Order Reversals] ADVERSARIAL: Reversing an order with mismatched customer ID is REJECTED ... [2026-11-16T16:59:53.652Z]  @firebase/firestore: Firestore (13.2.0): GrpcConnection RPC 'Write' stream 0x89daa296 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+evaluation error at L297:24 for 'create' @ L297, false for 'create' @ L648, false for 'update' @ L328, false for 'update' @ L648, evaluation error at L405:24 for 'update' @ L405, false for 'update' @ L648, evaluation error at L459:24 for 'create' @ L459, false for 'create' @ L648, false for 'update' @ L468, false for 'update' @ L648, false for 'update' @ L405, false for 'update' @ L648
+[32mPASSED[0m
+  Running: [FIRESTORE_EMULATOR | Order Reversals] ADVERSARIAL: In-place alteration of historical original order is REJECTED ... [2026-11-16T16:59:53.661Z]  @firebase/firestore: Firestore (13.2.0): GrpcConnection RPC 'Write' stream 0x89daa297 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+false for 'update' @ L328, false for 'update' @ L648
+[32mPASSED[0m
+  Running: [FIRESTORE_EMULATOR | Order Reversals] ADVERSARIAL: Deleting a committed order_reversals tracking document is REJECTED ... [2026-11-16T16:59:53.670Z]  @firebase/firestore: Firestore (13.2.0): GrpcConnection RPC 'Write' stream 0x89daa298 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+false for 'delete' @ L418, false for 'delete' @ L648
+[32mPASSED[0m
+  Running: [FIRESTORE_EMULATOR | Order Reversals] ADVERSARIAL: Reversing an order whose referenced original order is itself a reversal is REJECTED ... [2026-11-16T16:59:53.696Z]  @firebase/firestore: Firestore (13.2.0): GrpcConnection RPC 'Write' stream 0x89daa299 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+evaluation error at L297:24 for 'create' @ L297, false for 'create' @ L648, false for 'update' @ L328, false for 'update' @ L648, evaluation error at L391:24 for 'create' @ L391, false for 'create' @ L648, evaluation error at L405:24 for 'update' @ L405, false for 'update' @ L648, evaluation error at L459:24 for 'create' @ L459, false for 'create' @ L648, false for 'update' @ L468, false for 'update' @ L648, evaluation error at L188:24 for 'update' @ L188, false for 'update' @ L648, Property grand_total is undefined on object. for 'create' @ L391, false for 'create' @ L648
+[32mPASSED[0m
+
+--- SUITE 7: CUSTOMER PROFILE UPDATES & STRICT FIELD ALLOWLISTS ---
+  Running: [FIRESTORE_EMULATOR | Profile Updates] Non-financial customer profile update (phone, address, route) SUCCEEDS ... [32mPASSED[0m
+  Running: [FIRESTORE_EMULATOR | Profile Updates] ADVERSARIAL: Customer profile update attempting to inject financial fields is REJECTED ... [2026-11-16T16:59:53.726Z]  @firebase/firestore: Firestore (13.2.0): GrpcConnection RPC 'Write' stream 0x89daa29a error. Code: 7 Message: 7 PERMISSION_DENIED: 
+evaluation error at L188:24 for 'update' @ L188, false for 'update' @ L648, false for 'update' @ L188, false for 'update' @ L648
+[32mPASSED[0m
+  Running: [FIRESTORE_EMULATOR | Profile Updates] ADVERSARIAL: Customer profile update attempting to modify distributor_id is REJECTED ... [2026-11-16T16:59:53.756Z]  @firebase/firestore: Firestore (13.2.0): GrpcConnection RPC 'Write' stream 0x89daa29b error. Code: 7 Message: 7 PERMISSION_DENIED: 
+evaluation error at L188:24 for 'update' @ L188, false for 'update' @ L648, false for 'update' @ L188, false for 'update' @ L648
+[32mPASSED[0m
+  Running: [FIRESTORE_EMULATOR | Profile Updates] ADVERSARIAL: Customer hard delete is REJECTED ... [2026-11-16T16:59:53.770Z]  @firebase/firestore: Firestore (13.2.0): GrpcConnection RPC 'Write' stream 0x89daa29c error. Code: 7 Message: 7 PERMISSION_DENIED: 
+false for 'delete' @ L211, false for 'delete' @ L648
+[32mPASSED[0m
+
+--- SUITE 8: DISTRIBUTOR SHIFTS & OPERATIONAL INVARIANTS ---
+  Running: [FIRESTORE_EMULATOR | Distributor Shifts] Valid shift transition (morning -> evening) SUCCEEDS ... [32mPASSED[0m
+  Running: [FIRESTORE_EMULATOR | Distributor Shifts] ADVERSARIAL: Injecting permanent customer shift data into distributor_shifts is REJECTED ... [2026-11-16T16:59:53.800Z]  @firebase/firestore: Firestore (13.2.0): GrpcConnection RPC 'Write' stream 0x89daa29d error. Code: 7 Message: 7 PERMISSION_DENIED: 
+evaluation error at L584:32 for 'update' @ L584, false for 'update' @ L648, false for 'update' @ L584, false for 'update' @ L648
+[32mPASSED[0m
+  Running: [FIRESTORE_EMULATOR | Distributor Shifts] ADVERSARIAL: Cross-distributor shift update is REJECTED ... [2026-11-16T16:59:53.820Z]  @firebase/firestore: Firestore (13.2.0): GrpcConnection RPC 'Write' stream 0x89daa29e error. Code: 7 Message: 7 PERMISSION_DENIED: 
+evaluation error at L584:32 for 'update' @ L584, false for 'update' @ L648, false for 'update' @ L584, false for 'update' @ L648
+[32mPASSED[0m
+
+--- SUITE 9: AUDIT LOG SANITATION & IMMUTABILITY ---
+  Running: [FIRESTORE_EMULATOR | Audit Logs] Non-financial operational audit log SUCCEEDS ... [32mPASSED[0m
+  Running: [FIRESTORE_EMULATOR | Audit Logs] ADVERSARIAL: Audit log containing financial fields (amount) is REJECTED ... [2026-11-16T16:59:53.839Z]  @firebase/firestore: Firestore (13.2.0): GrpcConnection RPC 'Write' stream 0x89daa29f error. Code: 7 Message: 7 PERMISSION_DENIED: 
+false for 'create' @ L597, false for 'create' @ L648, false for 'update' @ L599, false for 'update' @ L648
+[32mPASSED[0m
+  Running: [FIRESTORE_EMULATOR | Audit Logs] ADVERSARIAL: Audit log containing forbidden key (current_balance) is REJECTED ... [2026-11-16T16:59:53.852Z]  @firebase/firestore: Firestore (13.2.0): GrpcConnection RPC 'Write' stream 0x89daa2a0 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+false for 'create' @ L597, false for 'create' @ L648, false for 'update' @ L599, false for 'update' @ L648
+[32mPASSED[0m
+  Running: [FIRESTORE_EMULATOR | Audit Logs] ADVERSARIAL: Modifying an audit log is REJECTED (immutable) ... [2026-11-16T16:59:53.863Z]  @firebase/firestore: Firestore (13.2.0): GrpcConnection RPC 'Write' stream 0x89daa2a1 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+false for 'update' @ L599, false for 'update' @ L648
+[32mPASSED[0m
+  Running: [FIRESTORE_EMULATOR | Audit Logs] ADVERSARIAL: Deleting an audit log is REJECTED (immutable) ... [2026-11-16T16:59:53.873Z]  @firebase/firestore: Firestore (13.2.0): GrpcConnection RPC 'Write' stream 0x89daa2a2 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+false for 'delete' @ L599, false for 'delete' @ L648
+[32mPASSED[0m
+
+--- SUITE 10: OFFLINE DRAFT STORE WITH COMPLETE TRANSACTION VERIFICATION ---
+  Running: [INDEXEDDB_UNIT | Offline Drafts] Draft created in IndexedDB (amrit_offline_db v2) with status PENDING_SYNC (not confirmed) ... [32mPASSED[0m
+  Running: [INDEXEDDB_UNIT | Offline Drafts] Failed sync retains draft in REJECTED_SYNC state with error details ... [32mPASSED[0m
+  Running: [INDEXEDDB_UNIT | Offline Drafts] Successful verified server commit purges draft from local IndexedDB ... [32mPASSED[0m
+  Running: [INDEXEDDB_UNIT | Offline Recovery] Interrupted SYNCING status draft is safely retrieved via getPendingDrafts() ... [32mPASSED[0m
+  Running: [INDEXEDDB_UNIT | Offline Idempotency] Incomplete server transaction (parent exists but child ledger missing) does NOT purge draft ... [32mPASSED[0m
+  Running: [INDEXEDDB_UNIT | Offline Idempotency] Complete verified server transaction (parent + ledger + checkpoint) is safely purged without re-post ... [32mPASSED[0m
+  Running: [INDEXEDDB_UNIT | Offline Multi-Tenant] Distributor 01 cannot access or sync Distributor 02's offline drafts ... [32mPASSED[0m
+  Running: [INDEXEDDB_UNIT | Complete Verification] Complete Order (Parent + Gross Baki + Cash + Jama + Checkpoint) returns true ... [32mPASSED[0m
+  Running: [INDEXEDDB_UNIT | Complete Verification] Incomplete Order (Parent exists but Baki ledger missing) returns false ... [32mPASSED[0m
+  Running: [INDEXEDDB_UNIT | Complete Verification] Incomplete Order (Cash order has Baki ledger but Payment doc missing) returns false ... [32mPASSED[0m
+  Running: [INDEXEDDB_UNIT | Complete Verification] Incomplete Standalone Payment (Payment doc exists but Jama ledger missing) returns false ... [32mPASSED[0m
+  Running: [INDEXEDDB_UNIT | Complete Verification] Order with mismatched amount between order and ledger returns false ... [32mPASSED[0m
+
+--- SUITE 11: 12-DISTRIBUTOR ISOLATION MATRIX & ADVERSARIAL BOUNDARIES ---
+  Running: [FIRESTORE_EMULATOR | 12-Distributor Matrix] Distributor 01 CAN read their own customer (DIST-01_MATRIX_SHOP) ... [32mPASSED[0m
+  Running: [FIRESTORE_EMULATOR | 12-Distributor Matrix] Distributor 02 CAN read their own customer (DIST-02_MATRIX_SHOP) ... [32mPASSED[0m
+  Running: [FIRESTORE_EMULATOR | 12-Distributor Matrix] Distributor 03 CAN read their own customer (DIST-03_MATRIX_SHOP) ... [32mPASSED[0m
+  Running: [FIRESTORE_EMULATOR | 12-Distributor Matrix] Distributor 04 CAN read their own customer (DIST-04_MATRIX_SHOP) ... [32mPASSED[0m
+  Running: [FIRESTORE_EMULATOR | 12-Distributor Matrix] Distributor 05 CAN read their own customer (DIST-05_MATRIX_SHOP) ... [32mPASSED[0m
+  Running: [FIRESTORE_EMULATOR | 12-Distributor Matrix] Distributor 06 CAN read their own customer (DIST-06_MATRIX_SHOP) ... [32mPASSED[0m
+  Running: [FIRESTORE_EMULATOR | 12-Distributor Matrix] Distributor 07 CAN read their own customer (DIST-07_MATRIX_SHOP) ... [32mPASSED[0m
+  Running: [FIRESTORE_EMULATOR | 12-Distributor Matrix] Distributor 08 CAN read their own customer (DIST-08_MATRIX_SHOP) ... [32mPASSED[0m
+  Running: [FIRESTORE_EMULATOR | 12-Distributor Matrix] Distributor 09 CAN read their own customer (DIST-09_MATRIX_SHOP) ... [32mPASSED[0m
+  Running: [FIRESTORE_EMULATOR | 12-Distributor Matrix] Distributor 10 CAN read their own customer (DIST-10_MATRIX_SHOP) ... [32mPASSED[0m
+  Running: [FIRESTORE_EMULATOR | 12-Distributor Matrix] Distributor 11 CAN read their own customer (DIST-11_MATRIX_SHOP) ... [32mPASSED[0m
+  Running: [FIRESTORE_EMULATOR | 12-Distributor Matrix] Distributor 12 CAN read their own customer (DIST-12_MATRIX_SHOP) ... [32mPASSED[0m
+  Running: [FIRESTORE_EMULATOR | 12-Distributor Matrix] ADVERSARIAL: DIST-01 reading DIST-03 customer is DENIED ... [32mPASSED[0m
+  Running: [FIRESTORE_EMULATOR | 12-Distributor Matrix] ADVERSARIAL: DIST-01 reading DIST-12 customer is DENIED ... [32mPASSED[0m
+  Running: [FIRESTORE_EMULATOR | 12-Distributor Matrix] ADVERSARIAL: DIST-05 reading DIST-01 customer is DENIED ... [32mPASSED[0m
+  Running: [FIRESTORE_EMULATOR | 12-Distributor Matrix] ADVERSARIAL: DIST-07 reading DIST-08 customer is DENIED ... [32mPASSED[0m
+  Running: [FIRESTORE_EMULATOR | 12-Distributor Matrix] ADVERSARIAL: DIST-12 reading DIST-01 customer is DENIED ... [32mPASSED[0m
+  Running: [FIRESTORE_EMULATOR | 12-Distributor Matrix] ADVERSARIAL: DIST-03 attempting to update DIST-04 customer is DENIED ... [2026-11-16T16:59:55.689Z]  @firebase/firestore: Firestore (13.2.0): GrpcConnection RPC 'Write' stream 0x89daa2bc error. Code: 7 Message: 7 PERMISSION_DENIED: 
+evaluation error at L188:24 for 'update' @ L188, false for 'update' @ L648, false for 'update' @ L188, false for 'update' @ L648
+[32mPASSED[0m
+  Running: [FIRESTORE_EMULATOR | 12-Distributor Matrix] ADVERSARIAL: DIST-08 attempting to write order with distributor_id DIST-09 is DENIED ... [2026-11-16T16:59:55.741Z]  @firebase/firestore: Firestore (13.2.0): GrpcConnection RPC 'Write' stream 0x89daa2bd error. Code: 7 Message: 7 PERMISSION_DENIED: 
+evaluation error at L297:24 for 'create' @ L297, false for 'create' @ L648, false for 'update' @ L328, false for 'update' @ L648, false for 'create' @ L297, false for 'create' @ L648
+[32mPASSED[0m
+  Running: [FIRESTORE_EMULATOR | 12-Distributor Matrix] ADVERSARIAL: DIST-11 attempting to write payment with distributor_id DIST-12 is DENIED ... [2026-11-16T16:59:55.792Z]  @firebase/firestore: Firestore (13.2.0): GrpcConnection RPC 'Write' stream 0x89daa2be error. Code: 7 Message: 7 PERMISSION_DENIED: 
+evaluation error at L427:24 for 'create' @ L427, false for 'create' @ L648, false for 'update' @ L450, false for 'update' @ L648, false for 'create' @ L427, false for 'create' @ L648
+[32mPASSED[0m
+
+--- SUITE 12: PRIVATE CUSTOMER CREATION, ISOLATION & DEACTIVATION ---
+  Running: [FIRESTORE_EMULATOR | Private Customers] DIST-01 creating private customer SUCCEEDS ... [32mPASSED[0m
+  Running: [FIRESTORE_EMULATOR | Private Customers] DIST-01 CAN read their own private customer ... [32mPASSED[0m
+  Running: [FIRESTORE_EMULATOR | Private Customers] ADVERSARIAL: DIST-02 reading DIST-01 private customer is DENIED ... [32mPASSED[0m
+  Running: [FIRESTORE_EMULATOR | Private Customers] ADVERSARIAL: DIST-02 updating DIST-01 private customer is DENIED ... [2026-11-16T16:59:55.886Z]  @firebase/firestore: Firestore (13.2.0): GrpcConnection RPC 'Write' stream 0x89daa2c0 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+evaluation error at L188:24 for 'update' @ L188, false for 'update' @ L648, false for 'update' @ L188, false for 'update' @ L648
+[32mPASSED[0m
+  Running: [FIRESTORE_EMULATOR | Private Customers] ADVERSARIAL: Admin reading DIST-01 private customer is DENIED ... [32mPASSED[0m
+  Running: [FIRESTORE_EMULATOR | Private Customers] DIST-01 soft-deactivating customer (status: inactive) SUCCEEDS ... [32mPASSED[0m
+  Running: [FIRESTORE_EMULATOR | Private Customers] ADVERSARIAL: Hard delete of customer doc is REJECTED ... [2026-11-16T16:59:55.935Z]  @firebase/firestore: Firestore (13.2.0): GrpcConnection RPC 'Write' stream 0x89daa2bf error. Code: 7 Message: 7 PERMISSION_DENIED: 
+false for 'delete' @ L211, false for 'delete' @ L648
+[32mPASSED[0m
+
+--- SUITE 13: TRANSACTION IMMUTABILITY & DUPLICATE SUBMISSION PREVENTION ---
+  Running: [FIRESTORE_EMULATOR | Immutability] DIST-01 creating dedicated customer for immutability tests SUCCEEDS ... [32mPASSED[0m
+  Running: [FIRESTORE_EMULATOR | Immutability] DIST-01 committing atomic order with ledger SUCCEEDS ... [32mPASSED[0m
+  Running: [FIRESTORE_EMULATOR | Immutability] ADVERSARIAL: Direct update on committed order is REJECTED (immutable) ... [2026-11-16T16:59:56.016Z]  @firebase/firestore: Firestore (13.2.0): GrpcConnection RPC 'Write' stream 0x89daa2c1 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+false for 'update' @ L328, false for 'update' @ L648
+[32mPASSED[0m
+  Running: [FIRESTORE_EMULATOR | Immutability] ADVERSARIAL: Direct delete of committed order is REJECTED (immutable) ... [2026-11-16T16:59:56.031Z]  @firebase/firestore: Firestore (13.2.0): GrpcConnection RPC 'Write' stream 0x89daa2c2 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+false for 'delete' @ L328, false for 'delete' @ L648
+[32mPASSED[0m
+  Running: [FIRESTORE_EMULATOR | Immutability] DIST-01 committing atomic payment with ledger SUCCEEDS ... [32mPASSED[0m
+  Running: [FIRESTORE_EMULATOR | Immutability] ADVERSARIAL: Direct update on committed payment is REJECTED (immutable) ... [2026-11-16T16:59:56.101Z]  @firebase/firestore: Firestore (13.2.0): GrpcConnection RPC 'Write' stream 0x89daa2c3 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+false for 'update' @ L450, false for 'update' @ L648
+[32mPASSED[0m
+  Running: [FIRESTORE_EMULATOR | Immutability] ADVERSARIAL: Direct delete of committed payment is REJECTED (immutable) ... [2026-11-16T16:59:56.116Z]  @firebase/firestore: Firestore (13.2.0): GrpcConnection RPC 'Write' stream 0x89daa2c4 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+false for 'delete' @ L450, false for 'delete' @ L648
+[32mPASSED[0m
+
+--- SUITE 14: PERMANENT CUSTOMER SHIFT INVARIANTS ---
+  Running: [FIRESTORE_EMULATOR | Shift Invariants] DIST-01 updating customer permanent shift to both via profile allowlist SUCCEEDS ... [32mPASSED[0m
+  Running: [FIRESTORE_EMULATOR | Shift Invariants] Customer permanent shift persists as both ... [32mPASSED[0m
+  Running: [FIRESTORE_EMULATOR | Shift Invariants] ADVERSARIAL: Attempting to modify shift while injecting current_balance is REJECTED ... [2026-11-16T16:59:56.177Z]  @firebase/firestore: Firestore (13.2.0): GrpcConnection RPC 'Write' stream 0x89daa2c5 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+evaluation error at L188:24 for 'update' @ L188, false for 'update' @ L648, false for 'update' @ L188, false for 'update' @ L648
+[32mPASSED[0m
+  Running: [FIRESTORE_EMULATOR | Shift Invariants] ADVERSARIAL: Cross-distributor updating customer shift is REJECTED ... [2026-11-16T16:59:56.202Z]  @firebase/firestore: Firestore (13.2.0): GrpcConnection RPC 'Write' stream 0x89daa2c6 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+evaluation error at L188:24 for 'update' @ L188, false for 'update' @ L648, false for 'update' @ L188, false for 'update' @ L648
+[32mPASSED[0m
+
+--- SUITE 14B: DISTRIBUTOR PRODUCTS SECURITY & MULTI-TENANT ISOLATION ---
+  Running: [FIRESTORE_EMULATOR | Distributor Products Security] DIST-01 creating valid distributor product with positive integer packet_size and non-negative prices SUCCEEDS ... [32mPASSED[0m
+  Running: [FIRESTORE_EMULATOR | Distributor Products Security] DIST-01 reading own distributor product SUCCEEDS ... [32mPASSED[0m
+  Running: [FIRESTORE_EMULATOR | Distributor Products Security] ADVERSARIAL: Unauthenticated read on distributor_products is DENIED ... [32mPASSED[0m
+  Running: [FIRESTORE_EMULATOR | Distributor Products Security] ADVERSARIAL: Cross-distributor (DIST-02) reading DIST-01 distributor product is DENIED ... [32mPASSED[0m
+  Running: [FIRESTORE_EMULATOR | Distributor Products Security] ADVERSARIAL: Cross-distributor (DIST-02) creating or modifying DIST-01 distributor product is DENIED ... [2026-11-16T16:59:56.321Z]  @firebase/firestore: Firestore (13.2.0): GrpcConnection RPC 'Write' stream 0x89daa2c8 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+evaluation error at L623:32 for 'create' @ L623, false for 'create' @ L648, evaluation error at L623:32 for 'update' @ L623, false for 'update' @ L648, false for 'update' @ L623, false for 'update' @ L648
+[32mPASSED[0m
+  Running: [FIRESTORE_EMULATOR | Distributor Products Security] ADVERSARIAL: Product with packet_size <= 0 (0 or negative) is REJECTED ... [2026-11-16T16:59:56.336Z]  @firebase/firestore: Firestore (13.2.0): GrpcConnection RPC 'Write' stream 0x89daa2c7 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+false for 'create' @ L623, false for 'create' @ L648, false for 'update' @ L623, false for 'update' @ L648
+[2026-11-16T16:59:56.354Z]  @firebase/firestore: Firestore (13.2.0): GrpcConnection RPC 'Write' stream 0x89daa2c9 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+false for 'create' @ L623, false for 'create' @ L648, false for 'update' @ L623, false for 'update' @ L648
+[32mPASSED[0m
+  Running: [FIRESTORE_EMULATOR | Distributor Products Security] ADVERSARIAL: Product with non-integer packet_size (e.g. 24.5) is REJECTED ... [2026-11-16T16:59:56.373Z]  @firebase/firestore: Firestore (13.2.0): GrpcConnection RPC 'Write' stream 0x89daa2ca error. Code: 7 Message: 7 PERMISSION_DENIED: 
+false for 'create' @ L623, false for 'create' @ L648, false for 'update' @ L623, false for 'update' @ L648
+[32mPASSED[0m
+  Running: [FIRESTORE_EMULATOR | Distributor Products Security] ADVERSARIAL: Product with negative price (purchase_price < 0 or selling_price < 0) is REJECTED ... [2026-11-16T16:59:56.392Z]  @firebase/firestore: Firestore (13.2.0): GrpcConnection RPC 'Write' stream 0x89daa2cb error. Code: 7 Message: 7 PERMISSION_DENIED: 
+false for 'create' @ L623, false for 'create' @ L648, false for 'update' @ L623, false for 'update' @ L648
+[2026-11-16T16:59:56.409Z]  @firebase/firestore: Firestore (13.2.0): GrpcConnection RPC 'Write' stream 0x89daa2cc error. Code: 7 Message: 7 PERMISSION_DENIED: 
+false for 'create' @ L623, false for 'create' @ L648, false for 'update' @ L623, false for 'update' @ L648
+[32mPASSED[0m
+  Running: [FIRESTORE_EMULATOR | Distributor Products Security] ADVERSARIAL: Direct delete of distributor product is REJECTED (immutable/no delete) ... [2026-11-16T16:59:56.424Z]  @firebase/firestore: Firestore (13.2.0): GrpcConnection RPC 'Write' stream 0x89daa2cd error. Code: 7 Message: 7 PERMISSION_DENIED: 
+false for 'delete' @ L637, false for 'delete' @ L648
+[32mPASSED[0m
+
+--- SUITE 15: LOSS-SAFE LEGACY INDEXEDDB MIGRATION & CRASH RECOVERY ---
+  Running: [INDEXEDDB_UNIT | Loss-Safe Migration] Empty legacy store migration succeeds without modifying stores ... [32mPASSED[0m
+  Running: [INDEXEDDB_UNIT | Loss-Safe Migration] Single legacy draft is safely migrated, verified, and legacy cleared ... [OfflineDraftStore] Validating 1 legacy drafts for loss-safe migration...
+[OfflineDraftStore] Loss-safe migration verified for 1 drafts (0 quarantined).
+[32mPASSED[0m
+  Running: [INDEXEDDB_UNIT | Loss-Safe Migration] Multiple legacy drafts are all migrated and verified ... [OfflineDraftStore] Validating 3 legacy drafts for loss-safe migration...
+[OfflineDraftStore] Loss-safe migration verified for 3 drafts (0 quarantined).
+[32mPASSED[0m
+  Running: [INDEXEDDB_UNIT | Loss-Safe Migration] Corrupt non-object legacy entry REJECTS migration and PRESERVES legacy store ... [OfflineDraftStore] Validating 1 legacy drafts for loss-safe migration...
+[OfflineDraftStore] Legacy migration REJECTED — Preserving legacy store untouched: Corrupt legacy draft: non-object entry
+[OfflineDraftStore] Legacy migration notice (legacy store preserved): Corrupt legacy draft: non-object entry
+[OfflineDraftStore] Validating 1 legacy drafts for loss-safe migration...
+[OfflineDraftStore] Legacy migration REJECTED — Preserving legacy store untouched: Corrupt legacy draft: non-object entry
+[32mPASSED[0m
+  Running: [INDEXEDDB_UNIT | Loss-Safe Migration] Legacy draft missing mandatory fields REJECTS migration and PRESERVES legacy store ... [OfflineDraftStore] Validating 1 legacy drafts for loss-safe migration...
+[OfflineDraftStore] Legacy migration REJECTED — Preserving legacy store untouched: Corrupt legacy draft: missing mandatory fields in draft INVALID_NO_PAYLOAD
+[OfflineDraftStore] Legacy migration notice (legacy store preserved): Corrupt legacy draft: missing mandatory fields in draft INVALID_NO_PAYLOAD
+[OfflineDraftStore] Validating 1 legacy drafts for loss-safe migration...
+[OfflineDraftStore] Legacy migration REJECTED — Preserving legacy store untouched: Corrupt legacy draft: missing mandatory fields in draft INVALID_NO_PAYLOAD
+[32mPASSED[0m
+  Running: [INDEXEDDB_UNIT | Loss-Safe Migration] Target write failure PRESERVES legacy store untouched ... [OfflineDraftStore] Validating 1 legacy drafts for loss-safe migration...
+[OfflineDraftStore] Legacy migration REJECTED — Preserving legacy store untouched: Corrupt legacy draft: missing mandatory fields in draft INVALID_NO_PAYLOAD
+[OfflineDraftStore] Legacy migration notice (legacy store preserved): Corrupt legacy draft: missing mandatory fields in draft INVALID_NO_PAYLOAD
+[OfflineDraftStore] Validating 1 legacy drafts for loss-safe migration...
+[OfflineDraftStore] Quarantining legacy draft LEGACY_FAIL_TEST due to invalid/missing distributor ownership (missing)
+[OfflineDraftStore] Legacy migration REJECTED — Preserving legacy store untouched: Target write transaction failed: Error: DISK_FULL_ERROR
+[32mPASSED[0m
+  Running: [INDEXEDDB_UNIT | Loss-Safe Migration] Verification read-back mismatch PRESERVES legacy store untouched ... [OfflineDraftStore] Validating 1 legacy drafts for loss-safe migration...
+[OfflineDraftStore] Quarantining legacy draft LEGACY_FAIL_TEST due to invalid/missing distributor ownership (missing)
+[OfflineDraftStore] Loss-safe migration verified for 1 drafts (1 quarantined).
+[OfflineDraftStore] Validating 1 legacy drafts for loss-safe migration...
+[OfflineDraftStore] Legacy migration REJECTED — Preserving legacy store untouched: Verification mismatch: Draft ID LEGACY_MISMATCH_TEST missing in target DB after write
+[32mPASSED[0m
+  Running: [INDEXEDDB_UNIT | Loss-Safe Migration] Repeated migration execution is idempotent and safe ... [OfflineDraftStore] Validating 1 legacy drafts for loss-safe migration...
+[OfflineDraftStore] Loss-safe migration verified for 1 drafts (0 quarantined).
+[32mPASSED[0m
+  Running: [INDEXEDDB_UNIT | Loss-Safe Migration] Multi-distributor legacy drafts are all migrated with partition integrity ... [OfflineDraftStore] Validating 2 legacy drafts for loss-safe migration...
+[OfflineDraftStore] Loss-safe migration verified for 2 drafts (0 quarantined).
+[32mPASSED[0m
+  Running: [INDEXEDDB_UNIT | Loss-Safe Migration] Legacy database is NEVER deleted upon migration completion ... [32mPASSED[0m
+  Running: [INDEXEDDB_UNIT | Loss-Safe Migration] ADVERSARIAL: Missing distributor ownership during migration is QUARANTINED and never silently reassigned ... [OfflineDraftStore] Validating 1 legacy drafts for loss-safe migration...
+[OfflineDraftStore] Quarantining legacy draft LEGACY_UNOWNED_001 due to invalid/missing distributor ownership (missing)
+[OfflineDraftStore] Loss-safe migration verified for 1 drafts (1 quarantined).
+[32mPASSED[0m
+  Running: [INDEXEDDB_UNIT | Loss-Safe Migration] ADVERSARIAL: Same-ID but corrupted payload on migration read-back REJECTS migration and PRESERVES legacy store ... [OfflineDraftStore] Validating 1 legacy drafts for loss-safe migration...
+[OfflineDraftStore] Legacy migration REJECTED — Preserving legacy store untouched: Verification corruption: Migrated record LEGACY_CORRUPT_TEST content does not match source
+[32mPASSED[0m
+  Running: [INDEXEDDB_UNIT | Loss-Safe Migration] INVARIANT: Legacy CONFIRMED records are migrated as PENDING_SYNC with server_committed: false for independent server verification ... [OfflineDraftStore] Validating 1 legacy drafts for loss-safe migration...
+[OfflineDraftStore] Loss-safe migration verified for 1 drafts (0 quarantined).
+[32mPASSED[0m
+
+--- SUITE 16: COMPREHENSIVE DOUBLE-ENTRY ACCOUNTING MATRIX & SCENARIOS ---
+  Running: [FIRESTORE_EMULATOR | Accounting Matrix] Scenario A: Pure Credit Order (₹500 gross, ₹0 paid) -> Baki +500, Jama 0, Bal +500 ... [32mPASSED[0m
+  Running: [FIRESTORE_EMULATOR | Accounting Matrix] Scenario B: Partial Cash Order (₹1000 gross, ₹400 cash) -> Baki +1000, Jama +400, Bal +600 ... [32mPASSED[0m
+  Running: [FIRESTORE_EMULATOR | Accounting Matrix] Scenario C: Full Cash Order (₹500 gross, ₹500 cash) -> Baki +500, Jama +500, Bal Delta 0 ... [32mPASSED[0m
+  Running: [FIRESTORE_EMULATOR | Accounting Matrix] Scenario D: Standalone Collection Payment (₹400) -> Baki 0, Jama +400, Bal -400 ... [32mPASSED[0m
+  Running: [FIRESTORE_EMULATOR | Accounting Matrix] ADVERSARIAL: Negative payment amount is REJECTED ... [2026-11-16T16:59:56.793Z]  @firebase/firestore: Firestore (13.2.0): GrpcConnection RPC 'Write' stream 0x89daa2cf error. Code: 7 Message: 7 PERMISSION_DENIED: 
+false for 'create' @ L427, false for 'create' @ L648, false for 'update' @ L450, false for 'update' @ L648
+[32mPASSED[0m
+  Running: [FIRESTORE_EMULATOR | Accounting Matrix] ADVERSARIAL: Payment amount exceeding order grand total is REJECTED ... [2026-11-16T16:59:56.812Z]  @firebase/firestore: Firestore (13.2.0): GrpcConnection RPC 'Write' stream 0x89daa2d0 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+false for 'create' @ L297, false for 'create' @ L648, false for 'update' @ L328, false for 'update' @ L648
+[32mPASSED[0m
+
+--- SUITE 17: OFFLINEDRAFTSTORE.SYNCDRAFT HARDENED TRANSACTION & VERIFICATION ---
+  Running: [INDEXEDDB_UNIT | OfflineDraftStore.syncDraft] syncDraft: executeTransactionFn resolving without explicit server-commit flag preserves draft in REJECTED_SYNC state ... [32mPASSED[0m
+  Running: [INDEXEDDB_UNIT | OfflineDraftStore.syncDraft] syncDraft: executeTransactionFn throwing network error preserves draft in REJECTED_SYNC state ... [32mPASSED[0m
+  Running: [INDEXEDDB_UNIT | OfflineDraftStore.syncDraft] syncDraft: Inconclusive post-commit verification preserves draft in REJECTED_SYNC state ... [32mPASSED[0m
+  Running: [INDEXEDDB_UNIT | OfflineDraftStore.syncDraft] syncDraft: Successful server commit AND verified post-commit check purges draft from local store ... [32mPASSED[0m
+  Running: [INDEXEDDB_UNIT | OfflineDraftStore.syncDraft] syncDraft: Quarantined draft is immediately rejected and execution is prevented ... [32mPASSED[0m
+
+--- SUITE 18: SWATMILKAPP CLIENT INTEGRATION & ASYNCHRONOUS SAVE AWAITING ---
+[Shift Lifecycle] Permanent customer shifts preserved intact.
+[SwatMilkApp] Viewport element not found in DOM.
+  Running: [CLIENT_INTEGRATION | SwatMilkApp Integration] SwatMilkApp: saveCurrentOrderLocallyAsync with successful server commit updates confirmed member balance ... [Shift Lifecycle] Permanent customer shifts preserved intact.
+[32mPASSED[0m
+  Running: [CLIENT_INTEGRATION | SwatMilkApp Integration] SwatMilkApp: saveCurrentOrderLocallyAsync with failed server commit preserves member balance intact and queues draft in OfflineDraftStore ... [Shift Lifecycle] Permanent customer shifts preserved intact.
+[Firestore Atomic Order Save Failed -> Saving to OfflineDraftStore] Error: FIRESTORE_WRITE_REJECTED: Network disconnected
+    at Object.commit (E:\Amrit\Amrit\security-correction\genuine_emulator_tests.js:3715:19)
+    at SwatMilkApp.saveCurrentOrderLocallyAsync (E:\Amrit\Amrit\frontend\public\app.js:7748:21)
+    at E:\Amrit\Amrit\security-correction\genuine_emulator_tests.js:3727:27
+    at recordTest (E:\Amrit\Amrit\security-correction\genuine_emulator_tests.js:90:11)
+    at runAllGenuineTests (E:\Amrit\Amrit\security-correction\genuine_emulator_tests.js:3681:9)
+[32mPASSED[0m
+  Running: [CLIENT_INTEGRATION | SwatMilkApp Integration] SwatMilkApp: Failed server commit preserves order form inputs intact without reset ... [Shift Lifecycle] Permanent customer shifts preserved intact.
+[Firestore Atomic Order Save Failed -> Saving to OfflineDraftStore] Error: OFFLINE
+    at Object.commit (E:\Amrit\Amrit\security-correction\genuine_emulator_tests.js:3772:88)
+    at SwatMilkApp.saveCurrentOrderLocallyAsync (E:\Amrit\Amrit\frontend\public\app.js:7748:21)
+    at E:\Amrit\Amrit\security-correction\genuine_emulator_tests.js:3782:15
+    at recordTest (E:\Amrit\Amrit\security-correction\genuine_emulator_tests.js:90:11)
+    at runAllGenuineTests (E:\Amrit\Amrit\security-correction\genuine_emulator_tests.js:3749:9)
+[32mPASSED[0m
+  Running: [CLIENT_INTEGRATION | SwatMilkApp Integration] SwatMilkApp: handleSaveOrderAndGenerateInvoice awaits save and NEVER presents confirmed invoice modal when server transaction is uncommitted ... [Shift Lifecycle] Permanent customer shifts preserved intact.
+[Firestore Atomic Order Save Failed -> Saving to OfflineDraftStore] Error: OFFLINE_NETWORK
+    at Object.commit (E:\Amrit\Amrit\security-correction\genuine_emulator_tests.js:3815:88)
+    at SwatMilkApp.saveCurrentOrderLocallyAsync (E:\Amrit\Amrit\frontend\public\app.js:7748:21)
+    at SwatMilkApp.handleSaveOrderAndGenerateInvoice (E:\Amrit\Amrit\frontend\public\app.js:8244:30)
+    at E:\Amrit\Amrit\security-correction\genuine_emulator_tests.js:3828:15
+    at recordTest (E:\Amrit\Amrit\security-correction\genuine_emulator_tests.js:90:11)
+    at runAllGenuineTests (E:\Amrit\Amrit\security-correction\genuine_emulator_tests.js:3792:9)
+[32mPASSED[0m
+
+--- SUITE 19: PRODUCT MANAGEMENT, EDITABLE PACKET SIZE & DAILY PROFIT ENGINE (12 SCENARIOS) ---
+  Running: [CLIENT_INTEGRATION | Product Management & Daily Profit] Scenario 1: Edit purchase price: distributor edits buy price to 3 decimals and persists in cache ... [Shift Lifecycle] Permanent customer shifts preserved intact.
+[32mPASSED[0m
+  Running: [CLIENT_INTEGRATION | Product Management & Daily Profit] Scenario 2: Edit selling price: distributor edits sell price with 3 decimal precision and persists in cache ... [Shift Lifecycle] Permanent customer shifts preserved intact.
+[32mPASSED[0m
+  Running: [CLIENT_INTEGRATION | Product Management & Daily Profit] Scenario 3: Edit packet size: distributor changes packet size from 24 to 12 packets/crate ... [Shift Lifecycle] Permanent customer shifts preserved intact.
+[32mPASSED[0m
+  Running: [CLIENT_INTEGRATION | Product Management & Daily Profit] Scenario 4: New order calculation uses 12 packets: 1 crate @ packet_size=12 yields 12 packets and correct gross profit ... [Shift Lifecycle] Permanent customer shifts preserved intact.
+[32mPASSED[0m
+  Running: [CLIENT_INTEGRATION | Product Management & Daily Profit] Scenario 5: Historical orders retain original packet size and prices without retroactive recomputation ... [Shift Lifecycle] Permanent customer shifts preserved intact.
+[32mPASSED[0m
+  Running: [CLIENT_INTEGRATION | Product Management & Daily Profit] Scenario 6: Daily report totals match individual order lines sum exactly ... [Shift Lifecycle] Permanent customer shifts preserved intact.
+[32mPASSED[0m
+  Running: [CLIENT_INTEGRATION | Product Management & Daily Profit] Scenario 7: Session filters (All, Morning, Evening) compute correct product breakdowns and profit summaries ... [Shift Lifecycle] Permanent customer shifts preserved intact.
+[32mPASSED[0m
+  Running: [CLIENT_INTEGRATION | Product Management & Daily Profit] Scenario 8: Cross-distributor product pricing isolation: DIST-01 updates do NOT alter DIST-02 cache ... [Shift Lifecycle] Permanent customer shifts preserved intact.
+[Shift Lifecycle] Permanent customer shifts preserved intact.
+[32mPASSED[0m
+  Running: [CLIENT_INTEGRATION | Product Management & Daily Profit] Scenario 9: Invalid packet sizes (<= 0, non-integer, negative, empty) are rejected by client validation ... [Shift Lifecycle] Permanent customer shifts preserved intact.
+[32mPASSED[0m
+  Running: [CLIENT_INTEGRATION | Product Management & Daily Profit] Scenario 10: 3-decimal pricing calculates correctly without floating-point distortion ... [Shift Lifecycle] Permanent customer shifts preserved intact.
+[32mPASSED[0m
+  Running: [CLIENT_INTEGRATION | Product Management & Daily Profit] Scenario 11: Empty historical pricing fields handled as unavailable/N/A without inventing values ... [Shift Lifecycle] Permanent customer shifts preserved intact.
+[32mPASSED[0m
+  Running: [CLIENT_INTEGRATION | Product Management & Daily Profit] Scenario 12: Customer balance checkpoints and ledger entries remain intact and unaltered by profit calculations ... [Shift Lifecycle] Permanent customer shifts preserved intact.
+[32mPASSED[0m
+
+--- SUITE 20: PHASE 2 — SIX SMALL UX & OPERATIONAL IMPROVEMENTS VALIDATION ---
+  Running: [CLIENT_INTEGRATION | Phase 2 UX Improvements] Feature 1: Tempo sheet HTML does not display Collection column header or collection values ... [Shift Lifecycle] Permanent customer shifts preserved intact.
+[32mPASSED[0m
+  Running: [CLIENT_INTEGRATION | Phase 2 UX Improvements] Feature 1: Tempo sheet calculation preserves collection totals for internal data integrity ... [Shift Lifecycle] Permanent customer shifts preserved intact.
+[32mPASSED[0m
+  Running: [CLIENT_INTEGRATION | Phase 2 UX Improvements] Feature 2: Daily report in English renders clean single-language labels without Gujarati ... [Shift Lifecycle] Permanent customer shifts preserved intact.
+[32mPASSED[0m
+  Running: [CLIENT_INTEGRATION | Phase 2 UX Improvements] Feature 2: Daily report in Gujarati renders clean single-language labels without parenthesized English ... [Shift Lifecycle] Permanent customer shifts preserved intact.
+[32mPASSED[0m
+  Running: [CLIENT_INTEGRATION | Phase 2 UX Improvements] Feature 2: openAllOrdersReportModal respects selected language for table headers and footers ... [Shift Lifecycle] Permanent customer shifts preserved intact.
+[32mPASSED[0m
+  Running: [CLIENT_INTEGRATION | Phase 2 UX Improvements] Feature 3: renderProducts provides visible Add Product triggers in header, filter card, and FAB ... [Shift Lifecycle] Permanent customer shifts preserved intact.
+[32mPASSED[0m
+  Running: [CLIENT_INTEGRATION | Phase 2 UX Improvements] Feature 3: handleAddProductSubmit assigns safe ID (max + 1) and saves to distributor scope ... [Shift Lifecycle] Permanent customer shifts preserved intact.
+[SwatMilkApp] Viewport element not found in DOM.
+[32mPASSED[0m
+  Running: [CLIENT_INTEGRATION | Phase 2 UX Improvements] Feature 3: handleAddProductSubmit validates required fields and rejects invalid inputs ... [Shift Lifecycle] Permanent customer shifts preserved intact.
+[32mPASSED[0m
+  Running: [CLIENT_INTEGRATION | Phase 2 UX Improvements] Feature 4: Order entry and reports distinguish Packet Size, Total Packets, and QTY ... [Shift Lifecycle] Permanent customer shifts preserved intact.
+[32mPASSED[0m
+  Running: [CLIENT_INTEGRATION | Phase 2 UX Improvements] Feature 5: normalizeWhatsAppNumber standardizes 10-digit, +91, and spaced numbers ... [Shift Lifecycle] Permanent customer shifts preserved intact.
+[32mPASSED[0m
+  Running: [CLIENT_INTEGRATION | Phase 2 UX Improvements] Feature 5: normalizeWhatsAppNumber rejects empty, short, or invalid inputs ... [Shift Lifecycle] Permanent customer shifts preserved intact.
+[32mPASSED[0m
+  Running: [CLIENT_INTEGRATION | Phase 2 UX Improvements] Feature 5: openCustomerWhatsApp shows warning toast and aborts on invalid mobile number ... [Shift Lifecycle] Permanent customer shifts preserved intact.
+[32mPASSED[0m
+  Running: [CLIENT_INTEGRATION | Phase 2 UX Improvements] Feature 5: filterCustomers renders functional WhatsApp button on customer cards ... [Shift Lifecycle] Permanent customer shifts preserved intact.
+[32mPASSED[0m
+  Running: [CLIENT_INTEGRATION | Phase 2 UX Improvements] Feature 6: stepProductQty increments and decrements quantity with zero lower bound ... [Shift Lifecycle] Permanent customer shifts preserved intact.
+[32mPASSED[0m
+  Running: [CLIENT_INTEGRATION | Phase 2 UX Improvements] Feature 6: Stepping quantity recalculates line totals, crate count, packet count, and grand total immediately ... [Shift Lifecycle] Permanent customer shifts preserved intact.
+[32mPASSED[0m
+  Running: [CLIENT_INTEGRATION | Phase 2 UX Improvements] Feature 6: Accounting checkpoints, Baki ledgers, and OfflineDraftStore invariants remain intact ... [Shift Lifecycle] Permanent customer shifts preserved intact.
+[32mPASSED[0m
+
+--- SUITE 21: FINAL QTY LABEL CORRECTION & VERIFICATION ---
+  Running: [CLIENT_INTEGRATION | Final QTY Label Correction] Feature 1: Product Page cards with packet size 24 display 'QTY: 24' and never 'પેકેટ સાઇઝ:' ... [Shift Lifecycle] Permanent customer shifts preserved intact.
+[32mPASSED[0m
+  Running: [CLIENT_INTEGRATION | Final QTY Label Correction] Feature 1: Product Page cards with packet size 12 display 'QTY: 12' and never 'પેકેટ સાઇઝ:' ... [Shift Lifecycle] Permanent customer shifts preserved intact.
+[32mPASSED[0m
+  Running: [CLIENT_INTEGRATION | Final QTY Label Correction] Feature 2: Daily Report order list table displays 'QTY' heading in English and 'જથ્થો' heading in Gujarati ... [Shift Lifecycle] Permanent customer shifts preserved intact.
+[32mPASSED[0m
+  Running: [CLIENT_INTEGRATION | Final QTY Label Correction] Feature 2: openAllOrdersReportModal displays consistent 'QTY' heading and removes obsolete 'L' suffix ... [Shift Lifecycle] Permanent customer shifts preserved intact.
+[32mPASSED[0m
+  Running: [CLIENT_INTEGRATION | Final QTY Label Correction] Feature 3: Calculations, packet sizes, and pricing structures remain completely intact ... [Shift Lifecycle] Permanent customer shifts preserved intact.
+[32mPASSED[0m
+
+--- SUITE 22: CRITICAL LOGIN & MULTI-DISTRIBUTOR DATA ISOLATION VALIDATION ---
+  Running: [CLIENT_INTEGRATION | Critical Login & Data Isolation] Problem A: Account A logs in, creates customer A and order A, logs out, and logs back in successfully with original credentials ... [Shift Lifecycle] Permanent customer shifts preserved intact.
+[Shift Lifecycle] Permanent customer shifts preserved intact.
+[Shift Lifecycle] Permanent customer shifts preserved intact.
+[Cloud Sync] Firestore real-time snapshot listeners connected for distributor: DIST-01
+[32mPASSED[0m
+  Running: [CLIENT_INTEGRATION | Critical Login & Data Isolation] Problem B: Account B logging in on same phone cannot see Account A customer or order records ... [Shift Lifecycle] Permanent customer shifts preserved intact.
+[Shift Lifecycle] Permanent customer shifts preserved intact.
+[Shift Lifecycle] Permanent customer shifts preserved intact.
+[Cloud Sync] Firestore real-time snapshot listeners connected for distributor: DIST-02
+[32mPASSED[0m
+  Running: [CLIENT_INTEGRATION | Critical Login & Data Isolation] Account switching: Account A and Account B data remain strictly isolated across multiple switches ... [Shift Lifecycle] Permanent customer shifts preserved intact.
+[Shift Lifecycle] Permanent customer shifts preserved intact.
+[Shift Lifecycle] Permanent customer shifts preserved intact.
+[Shift Lifecycle] Permanent customer shifts preserved intact.
+[Shift Lifecycle] Permanent customer shifts preserved intact.
+[Shift Lifecycle] Permanent customer shifts preserved intact.
+[32mPASSED[0m
+  Running: [CLIENT_INTEGRATION | Critical Login & Data Isolation] Empty Firestore snapshot explicitly replaces in-memory collections with empty array ... [Shift Lifecycle] Permanent customer shifts preserved intact.
+[Cloud Sync] Firestore real-time snapshot listeners connected for distributor: DIST-02
+[32mPASSED[0m
+  Running: [CLIENT_INTEGRATION | Critical Login & Data Isolation] Stale asynchronous Firestore listener callback is safely ignored after logout ... [Shift Lifecycle] Permanent customer shifts preserved intact.
+[Cloud Sync] Firestore real-time snapshot listeners connected for distributor: DIST-01
+[32mPASSED[0m
+  Running: [CLIENT_INTEGRATION | Critical Login & Data Isolation] Login without Firestore users/{uid} profile is rejected and immediately signed out ... [Shift Lifecycle] Permanent customer shifts preserved intact.
+[32mPASSED[0m
+  Running: [CLIENT_INTEGRATION | Critical Login & Data Isolation] Login with inactive or suspended user profile is rejected and immediately signed out ... [Shift Lifecycle] Permanent customer shifts preserved intact.
+[32mPASSED[0m
+  Running: [CLIENT_INTEGRATION | Critical Login & Data Isolation] Login with missing distributor_id assignment is rejected and immediately signed out ... [Shift Lifecycle] Permanent customer shifts preserved intact.
+[Login Case D] Inconsistent distributor ID: { distId: null, authUid: 'nodist_uid' }
+[32mPASSED[0m
+  Running: [CLIENT_INTEGRATION | Critical Login & Data Isolation] Invalid password triggers auth/wrong-password and displays clean error without mock bypass ... [Shift Lifecycle] Permanent customer shifts preserved intact.
+[Login Error] Error: Wrong password
+    at Object.signInWithEmailAndPassword (E:\Amrit\Amrit\security-correction\genuine_emulator_tests.js:5333:23)
+    at SwatMilkApp.handleLogin (E:\Amrit\Amrit\frontend\public\app.js:4657:53)
+    at E:\Amrit\Amrit\security-correction\genuine_emulator_tests.js:5341:15
+    at recordTest (E:\Amrit\Amrit\security-correction\genuine_emulator_tests.js:90:11)
+    at runAllGenuineTests (E:\Amrit\Amrit\security-correction\genuine_emulator_tests.js:5321:9) {
+  code: 'auth/wrong-password'
+}
+[32mPASSED[0m
+  Running: [CLIENT_INTEGRATION | Critical Login & Data Isolation] Plaintext passwords are NEVER stored in localStorage or amrit_registered_users ... [Shift Lifecycle] Permanent customer shifts preserved intact.
+[32mPASSED[0m
+  Running: [INDEXEDDB_UNIT | Critical Login & Data Isolation] Offline drafts belonging to Account A are strictly isolated and never syncable by Account B ... [32mPASSED[0m
+  Running: [FIRESTORE_EMULATOR | Critical Login & Data Isolation] Cross-Distributor: DIST-01 reading or writing DIST-02 documents is strictly DENIED ... [2026-11-16T16:59:57.111Z]  @firebase/firestore: Firestore (13.2.0): GrpcConnection RPC 'Write' stream 0x89daa2d1 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+evaluation error at L188:24 for 'update' @ L188, false for 'update' @ L648, false for 'update' @ L188, false for 'update' @ L648
+[2026-11-16T16:59:57.140Z]  @firebase/firestore: Firestore (13.2.0): GrpcConnection RPC 'Write' stream 0x89daa2d2 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+false for 'delete' @ L328, false for 'delete' @ L648
+[32mPASSED[0m
+  Running: [CLIENT_INTEGRATION | Critical Login & Data Isolation] Password reset uses Firebase Auth sendPasswordResetEmail with normalized email ... [Shift Lifecycle] Permanent customer shifts preserved intact.
+[32mPASSED[0m
+
+--- SUITE 4: MASTER AUTH, STATE MACHINE & PRODUCT EDITING CLIENT TESTS ---
+  Running: [CLIENT_INTEGRATION | Product Editing Fix] openEditProductModal opens modal and preloads product details ... [Shift Lifecycle] Permanent customer shifts preserved intact.
+[32mPASSED[0m
+  Running: [CLIENT_INTEGRATION | Product Editing Fix] handleEditProductSubmit rejects 0 or negative packet size ... [Shift Lifecycle] Permanent customer shifts preserved intact.
+[32mPASSED[0m
+  Running: [CLIENT_INTEGRATION | Product Editing Fix] handleEditProductSubmit updates product name, packet size and pricing ... [Shift Lifecycle] Permanent customer shifts preserved intact.
+[SwatMilkApp] Viewport element not found in DOM.
+[32mPASSED[0m
+  Running: [CLIENT_INTEGRATION | Product Editing Fix] Product updates preserve historical order snapshots and prices ... [Shift Lifecycle] Permanent customer shifts preserved intact.
+[32mPASSED[0m
+  Running: [CLIENT_INTEGRATION | Master Authentication] Public self-registration is decommissioned: login screen has no signup tab or form ... [Shift Lifecycle] Permanent customer shifts preserved intact.
+[32mPASSED[0m
+  Running: [CLIENT_INTEGRATION | Master Authentication] Direct Private Authentication: handleLogin loads profile and navigates directly to dashboard without subscription checks ... [Shift Lifecycle] Permanent customer shifts preserved intact.
+[Shift Lifecycle] Permanent customer shifts preserved intact.
+[Cloud Sync] Firestore real-time snapshot listeners connected for distributor: DIST-01
+[32mPASSED[0m
+  Running: [CLIENT_INTEGRATION | Master Authentication] handleLogin normalizes 10-digit mobile, +91, 91, and spaces into standard email ... [Shift Lifecycle] Permanent customer shifts preserved intact.
+[Shift Lifecycle] Permanent customer shifts preserved intact.
+[Cloud Sync] Firestore real-time snapshot listeners connected for distributor: DIST-01
+[SwatMilkApp] Viewport element not found in DOM.
+[Shift Lifecycle] Permanent customer shifts preserved intact.
+[Cloud Sync] Firestore real-time snapshot listeners connected for distributor: DIST-01
+[SwatMilkApp] Viewport element not found in DOM.
+[Shift Lifecycle] Permanent customer shifts preserved intact.
+[Cloud Sync] Firestore real-time snapshot listeners connected for distributor: DIST-01
+[SwatMilkApp] Viewport element not found in DOM.
+[Shift Lifecycle] Permanent customer shifts preserved intact.
+[Cloud Sync] Firestore real-time snapshot listeners connected for distributor: DIST-01
+[SwatMilkApp] Viewport element not found in DOM.
+[32mPASSED[0m
+  Running: [CLIENT_INTEGRATION | Master Authentication] Customer Auto-Provisioning: ensureDefaultCustomersForDistributor provisions 29 verified default customers ... [Shift Lifecycle] Permanent customer shifts preserved intact.
+[32mPASSED[0m
+  Running: [CLIENT_INTEGRATION | Master Authentication] Customer Soft-Delete Tombstone: soft-deleted customer is not resurrected by ensureDefaultCustomersForDistributor ... [Shift Lifecycle] Permanent customer shifts preserved intact.
+[Customer Provisioning] Successfully provisioned 28 missing default customers for DIST-01.
+[32mPASSED[0m
+  Running: [CLIENT_INTEGRATION | Master Authentication] Customer Provisioning Concurrency: Simultaneous calls maintain customer integrity and idempotency ... [Shift Lifecycle] Permanent customer shifts preserved intact.
+[Customer Provisioning] Successfully provisioned 29 missing default customers for DIST-01.
+[Customer Provisioning] Successfully provisioned 29 missing default customers for DIST-01.
+[32mPASSED[0m
+  Running: [CLIENT_INTEGRATION | Master Authentication] Customer Provisioning Concurrency: Existing edits and non-zero balances are strictly preserved ... [Shift Lifecycle] Permanent customer shifts preserved intact.
+[Customer Provisioning] Successfully provisioned 28 missing default customers for DIST-01.
+[32mPASSED[0m
+  Running: [CLIENT_INTEGRATION | Veronic Admin] handleLogin for veronic_admin role navigates directly to admin-portal ... [Shift Lifecycle] Permanent customer shifts preserved intact.
+[Master Diagnostic] 1. authUser.uid: oyXekYilVBeLS9dsLmNrXzqTIC12
+[Master Diagnostic] 2. authUser.email: amrit.veronic@gmail.com
+[Master Diagnostic] 3. projectId: amrit-c0ccf
+[Master Diagnostic] 4. dbId: default
+[Master Diagnostic] Expected Master UID match: true
+[Master Diagnostic] 5. docExists: true
+[Master Diagnostic] 6. profileReadError: none
+[Master Diagnostic] 7. profileBootstrapWriteError: none
+[Master Diagnostic] 8. bootstrapConditionMatched: false
+[SwatMilkApp] Viewport element not found in DOM.
+[32mPASSED[0m
+  Running: [CLIENT_INTEGRATION | Veronic Admin] handleAdminCreateAccountSubmit registers distributor profile via Console UID ... [Shift Lifecycle] Permanent customer shifts preserved intact.
+[Customer Provisioning] Successfully provisioned 29 missing default customers for DIST-01.
+[SwatMilkApp] Viewport element not found in DOM.
+[32mPASSED[0m
+  Running: [CLIENT_INTEGRATION | Account Isolation] Logging out Account A clears in-memory state and prevents Account B leakage ... [Shift Lifecycle] Permanent customer shifts preserved intact.
+[SwatMilkApp] Viewport element not found in DOM.
+[32mPASSED[0m
+
+--- SUITE: MASTER ADMIN AUTHENTICATION & BOOTSTRAP (PHASE 6) ---
+  Running: [CLIENT_INTEGRATION | Master Admin Bootstrap] Master admin login with real UID oyXekYilVBeLS9dsLmNrXzqTIC12 when profile does not exist -> bootstraps successfully and lands on admin-portal ... [Shift Lifecycle] Permanent customer shifts preserved intact.
+[Master Diagnostic] 1. authUser.uid: oyXekYilVBeLS9dsLmNrXzqTIC12
+[Master Diagnostic] 2. authUser.email: amrit.veronic@gmail.com
+[Master Diagnostic] 3. projectId: amrit-c0ccf
+[Master Diagnostic] 4. dbId: default
+[Master Diagnostic] Expected Master UID match: true
+[Master Diagnostic] 5. docExists: false
+[Master Diagnostic] 6. profileReadError: none
+[Master Diagnostic] 7. profileBootstrapWriteError: none
+[Master Diagnostic] 8. bootstrapConditionMatched: true
+[SwatMilkApp] Viewport element not found in DOM.
+[32mPASSED[0m
+  Running: [CLIENT_INTEGRATION | Master Admin Non-Overwrite] Master admin login when profile already exists -> loads profile without overwriting ... [Shift Lifecycle] Permanent customer shifts preserved intact.
+[Master Diagnostic] 1. authUser.uid: oyXekYilVBeLS9dsLmNrXzqTIC12
+[Master Diagnostic] 2. authUser.email: amrit.veronic@gmail.com
+[Master Diagnostic] 3. projectId: amrit-c0ccf
+[Master Diagnostic] 4. dbId: default
+[Master Diagnostic] Expected Master UID match: true
+[Master Diagnostic] 5. docExists: true
+[Master Diagnostic] 6. profileReadError: none
+[Master Diagnostic] 7. profileBootstrapWriteError: none
+[Master Diagnostic] 8. bootstrapConditionMatched: false
+[SwatMilkApp] Viewport element not found in DOM.
+[32mPASSED[0m
+  Running: [CLIENT_INTEGRATION | Wrong UID Rejection] Login with wrong UID but email amrit.veronic@gmail.com -> rejected [Case A], no bootstrap, no admin access ... [Shift Lifecycle] Permanent customer shifts preserved intact.
+[Master Diagnostic] 1. authUser.uid: impostor_uid_9999
+[Master Diagnostic] 2. authUser.email: amrit.veronic@gmail.com
+[Master Diagnostic] 3. projectId: amrit-c0ccf
+[Master Diagnostic] 4. dbId: default
+[Master Diagnostic] Expected Master UID match: false
+[Case A] Unauthorized: Logged-in UID (impostor_uid_9999) does not match expected Veronic Master UID (oyXekYilVBeLS9dsLmNrXzqTIC12).
+[32mPASSED[0m
+  Running: [CLIENT_INTEGRATION | Old Master UID Rejection] Login with old master UID dJ1wfg14SYZURcYsT4aigCa0Uu33 -> rejected, no master access ... [Shift Lifecycle] Permanent customer shifts preserved intact.
+[32mPASSED[0m
+  Running: [FIRESTORE_EMULATOR | Security Rules Master UID Authorization] Genuine UID oyXekYilVBeLS9dsLmNrXzqTIC12 is authorized by rules to create /users/oyXekYilVBeLS9dsLmNrXzqTIC12 ... [Cloud Sync] Running sync (pull) for distributor: DIST-01...
+[Cloud Sync] No customer records in Firestore for DIST-01. Auto-ensuring 29 default customers...
+[Customer Provisioning] Successfully provisioned 29 missing default customers for DIST-01.
+[Cloud Sync] Running sync (pull) for distributor: DIST-02...
+[Cloud Sync] No customer records in Firestore for DIST-02. Auto-ensuring 29 default customers...
+[Customer Provisioning] Successfully provisioned 29 missing default customers for DIST-02.
+[32mPASSED[0m
+  Running: [FIRESTORE_EMULATOR | Security Rules Old Master UID Denied] Old master UID dJ1wfg14SYZURcYsT4aigCa0Uu33 cannot create /users profile (PERMISSION_DENIED) ... [2026-11-16T16:59:57.303Z]  @firebase/firestore: Firestore (13.2.0): GrpcConnection RPC 'Write' stream 0x89daa2d4 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+false for 'create' @ L97, false for 'create' @ L648, evaluation error at L119:24 for 'update' @ L119, false for 'update' @ L648, false for 'create' @ L97, false for 'create' @ L648
+[32mPASSED[0m
+
+--- SUITE: STAGE B CORE APPLICATION REPAIRS ---
+  Running: [FIRESTORE_EMULATOR | Order Normalization Layer] Firestore order with order_date, customer_name, and items array normalizes all fields cleanly ... [Shift Lifecycle] Permanent customer shifts preserved intact.
+[32mPASSED[0m
+  Running: [FIRESTORE_EMULATOR | Order Cache Normalization] normalizeOrdersCache runs all orders through normalizeOrderRecord and populates date and member_name ... [Shift Lifecycle] Permanent customer shifts preserved intact.
+[32mPASSED[0m
+  Running: [FIRESTORE_EMULATOR | S/B Shift Indicators] getCustomerDailyOrderStatus accurately detects morning and evening shifts from normalized orders ... [Shift Lifecycle] Permanent customer shifts preserved intact.
+[32mPASSED[0m
+  Running: [FIRESTORE_EMULATOR | Midnight Rollover Protection] archivePreviousDayOrders strictly archives orders before todayIST and protects today's orders ... [Shift Lifecycle] Permanent customer shifts preserved intact.
+[32mPASSED[0m
+
+--- SUITE: STAGE C REGISTRATION & PROVISIONING ---
+  Running: [FIRESTORE_EMULATOR | Deterministic Tenant ID Allocation] Tenant ID is deterministically TEN-<uid> and cannot be user-chosen ... [32mPASSED[0m
+  Running: [FIRESTORE_EMULATOR | Firestore Rules Self-Registration Permitted] Authenticated user can create own profile with role distributor and distributor_id TEN-<uid> ... [32mPASSED[0m
+  Running: [FIRESTORE_EMULATOR | ADVERSARIAL: Role Admin Claim Rejected] Public self-registration attempting role 'admin' is strictly DENIED ... [Cloud Sync] Running sync (pull) for distributor: DIST-01...
+[Cloud Sync] No customer records in Firestore for DIST-01. Auto-ensuring 29 default customers...
+[Customer Provisioning] Successfully provisioned 29 missing default customers for DIST-01.
+[Cloud Sync] Running sync (pull) for distributor: DIST-01...
+[Cloud Sync] No customer records in Firestore for DIST-01. Auto-ensuring 29 default customers...
+[Customer Provisioning] Successfully provisioned 29 missing default customers for DIST-01.
+[Cloud Sync] Running sync (pull) for distributor: DIST-01...
+[Cloud Sync] No customer records in Firestore for DIST-01. Auto-ensuring 29 default customers...
+[Customer Provisioning] Successfully provisioned 29 missing default customers for DIST-01.
+[Cloud Sync] Running sync (pull) for distributor: DIST-01...
+[Cloud Sync] No customer records in Firestore for DIST-01. Auto-ensuring 29 default customers...
+[Customer Provisioning] Successfully provisioned 29 missing default customers for DIST-01.
+[Cloud Sync] Running sync (pull) for distributor: DIST-01...
+[Cloud Sync] No customer records in Firestore for DIST-01. Auto-ensuring 29 default customers...
+[Customer Provisioning] Successfully provisioned 29 missing default customers for DIST-01.
+[2026-11-16T16:59:57.410Z]  @firebase/firestore: Firestore (13.2.0): GrpcConnection RPC 'Write' stream 0x89daa2d6 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+false for 'create' @ L97, false for 'create' @ L648, evaluation error at L119:24 for 'update' @ L119, false for 'update' @ L648, false for 'create' @ L97, false for 'create' @ L648
+[32mPASSED[0m
+  Running: [FIRESTORE_EMULATOR | ADVERSARIAL: Tenant ID Spoofing Rejected] User attempting to register with mismatched distributor_id (e.g. DIST-01) is DENIED ... [2026-11-16T16:59:57.461Z]  @firebase/firestore: Firestore (13.2.0): GrpcConnection RPC 'Write' stream 0x89daa2d7 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+false for 'create' @ L97, false for 'create' @ L648, evaluation error at L119:24 for 'update' @ L119, false for 'update' @ L648, false for 'create' @ L97, false for 'create' @ L648
+[32mPASSED[0m
+  Running: [REGISTRATION_RECOVERY | Customer Provisioning Allowed with 0 Balance] Provisioning distributor can create initial customer with zero balance ... [32mPASSED[0m
+  Running: [REGISTRATION_RECOVERY | ADVERSARIAL: Non-zero Initial Balance Forbidden During Provisioning] Provisioning distributor attempting to inject fake non-zero balance is DENIED ... [2026-11-16T16:59:57.616Z]  @firebase/firestore: Firestore (13.2.0): GrpcConnection RPC 'Write' stream 0x89daa2d9 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+false for 'create' @ L159, false for 'create' @ L648, false for 'update' @ L188, false for 'update' @ L648
+[32mPASSED[0m
+  Running: [REGISTRATION_RECOVERY | Default Product Catalogue Provisioning Permitted] Provisioning distributor can create default products with valid positive packet_size ... [32mPASSED[0m
+  Running: [REGISTRATION_RECOVERY | Controlled Transition from Provisioning to Active] User can update own profile to active only when provisioning_status is completed ... [2026-11-16T16:59:57.731Z]  @firebase/firestore: Firestore (13.2.0): GrpcConnection RPC 'Write' stream 0x89daa2db error. Code: 7 Message: 7 PERMISSION_DENIED: 
+evaluation error at L119:24 for 'update' @ L119, false for 'update' @ L648, false for 'update' @ L119, false for 'update' @ L648
+[32mPASSED[0m
+  Running: [FIRESTORE_EMULATOR | ADVERSARIAL: Cross-Tenant Isolation for Self-Registered Users] Self-registered distributor TEN-userA CANNOT read TEN-userB or DIST-01 customers ... [32mPASSED[0m
+  Running: [FINANCIAL_ACCURACY | ADVERSARIAL: Master Admin Financial Isolation for Self-Registered Tenants] Master Admin is strictly DENIED read access to TEN-xxx distributor_customers and orders ... [32mPASSED[0m
+  Running: [FIRESTORE_EMULATOR | Canonical 29 Customer Fixture] getDefault29Customers returns exactly 29 customers with valid Gujarati names and zero balances ... [Shift Lifecycle] Permanent customer shifts preserved intact.
+[32mPASSED[0m
+  Running: [FIRESTORE_EMULATOR | Canonical Product Catalogue Integrity] App products list contains at least 30 active items with valid prices ... [Shift Lifecycle] Permanent customer shifts preserved intact.
+[32mPASSED[0m
+  Running: [REGISTRATION_RECOVERY | Product Provisioning Idempotency] ensureDefaultProductsForDistributor safely seeds products without duplicating or throwing ... [Shift Lifecycle] Permanent customer shifts preserved intact.
+[32mPASSED[0m
+  Running: [FINANCIAL_ACCURACY | REGRESSION_AUDIT] calculateDailyReportMetrics with empty array produces 0 totals and zero NaN ... [Shift Lifecycle] Permanent customer shifts preserved intact.
+[32mPASSED[0m
+  Running: [FINANCIAL_ACCURACY | REGRESSION_AUDIT] calculateDailyReportMetrics handles currency strings (Rs), nulls, and undefined without NaN ... [Shift Lifecycle] Permanent customer shifts preserved intact.
+[32mPASSED[0m
+  Running: [FINANCIAL_ACCURACY | REGRESSION_AUDIT] calculateDailyReportMetrics recovers purchase pricing from catalogue for legacy single-product orders ... [Shift Lifecycle] Permanent customer shifts preserved intact.
+[32mPASSED[0m
+  Running: [FINANCIAL_ACCURACY | REGRESSION_AUDIT] normalizeOrderRecord preserves all financial and quantity fields on order items ... [Shift Lifecycle] Permanent customer shifts preserved intact.
+[32mPASSED[0m
+  Running: [FINANCIAL_ACCURACY | REGRESSION_AUDIT] renderRegisterScreen renders full registration form with all inputs and bindings ... [Shift Lifecycle] Permanent customer shifts preserved intact.
+[32mPASSED[0m
+  Running: [FINANCIAL_ACCURACY | REGRESSION_AUDIT] Public registration validates name length, mobile regex, email, and password match ... [Shift Lifecycle] Permanent customer shifts preserved intact.
+[32mPASSED[0m
+
+--- SUITE 19: PRE-RELEASE REGISTRATION, PROVISIONING RULES & ACCOUNT RECOVERY ---
+  Running: [FIRESTORE_EMULATOR | Public Registration Security Rules] ADVERSARIAL: Self-registration attempting status 'active' directly is strictly DENIED ... [2026-11-16T16:59:58.047Z]  @firebase/firestore: Firestore (13.2.0): GrpcConnection RPC 'Write' stream 0x89daa2e1 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+false for 'create' @ L97, false for 'create' @ L648, evaluation error at L119:24 for 'update' @ L119, false for 'update' @ L648, false for 'create' @ L97, false for 'create' @ L648
+[32mPASSED[0m
+  Running: [FIRESTORE_EMULATOR | Public Registration Security Rules] Self-registration with initial status 'provisioning' is ALLOWED ... [32mPASSED[0m
+  Running: [FIRESTORE_EMULATOR | First-Time Registration Permissions] Provisioning distributor CAN read /distributor_customers without permission denied ... [32mPASSED[0m
+  Running: [FIRESTORE_EMULATOR | First-Time Registration Permissions] Provisioning distributor CAN read /distributor_products without permission denied ... [32mPASSED[0m
+  Running: [REGISTRATION_RECOVERY | Duplicate Email Registration] Registration UI displays recovery panel on auth/email-already-in-use ... [Shift Lifecycle] Permanent customer shifts preserved intact.
+[32mPASSED[0m
+  Running: [REGISTRATION_RECOVERY | Recovery Case A] Active distributor profile enters dashboard directly without re-provisioning ... [Shift Lifecycle] Permanent customer shifts preserved intact.
+[Recovery Case A] Profile exists and provisioning completed. Entering dashboard.
+[32mPASSED[0m
+  Running: [REGISTRATION_RECOVERY | Recovery Case B] Incomplete provisioning triggers verify and updates profile to active only on completion ... [Shift Lifecycle] Permanent customer shifts preserved intact.
+[Recovery Case B] Resuming incomplete provisioning for: TEN-incomplete_prov_uid
+[Customer Provisioning] Successfully provisioned 29 missing default customers for TEN-incomplete_prov_uid.
+[32mPASSED[0m
+  Running: [REGISTRATION_RECOVERY | Recovery Case C] Missing profile creates TEN-<uid> profile and provisions defaults ... [Shift Lifecycle] Permanent customer shifts preserved intact.
+[Recovery Case C] Auth exists but profile missing. Creating profile in provisioning status...
+[Recovery Case B] Resuming incomplete provisioning for: TEN-missing_profile_uid
+[Customer Provisioning] Successfully provisioned 29 missing default customers for TEN-missing_profile_uid.
+[32mPASSED[0m
+  Running: [REGISTRATION_RECOVERY | Recovery Case D] ADVERSARIAL: UID mismatch between Auth and Profile is rejected ... [Shift Lifecycle] Permanent customer shifts preserved intact.
+[Recovery Case D] Profile UID mismatch: { profileUid: 'user_different_uid', authUid: 'user_actual_uid' }
+[32mPASSED[0m
+  Running: [REGISTRATION_RECOVERY | Recovery Case D] ADVERSARIAL: Unauthorized tenant ID spoofing is rejected ... [Shift Lifecycle] Permanent customer shifts preserved intact.
+[Recovery Case D] Distributor ID mismatch or unauthorized tenant claim: {
+  distId: 'DIST-01',
+  expected: 'TEN-user_attacker_uid',
+  authUid: 'user_attacker_uid'
+}
+[32mPASSED[0m
+  Running: [REGISTRATION_RECOVERY | Verification Integrity] verifyDistributorProvisioning identifies missing specific customer ID ... [Shift Lifecycle] Permanent customer shifts preserved intact.
+[Provisioning Verify] Missing 1/29 customers for TEN-test_cust_verify. Retrying customer provisioning...
+[Customer Provisioning] Successfully provisioned 29 missing default customers for TEN-test_cust_verify.
+[32mPASSED[0m
+  Running: [REGISTRATION_RECOVERY | Verification Integrity] verifyDistributorProvisioning identifies missing specific product ID ... [Shift Lifecycle] Permanent customer shifts preserved intact.
+[Provisioning Verify] Missing 1/30 products for TEN-test_prod_verify. Retrying product provisioning...
+[32mPASSED[0m
+
+--- SUITE 20: STRICT NUMERIC PARSING & HISTORICAL FINANCIAL ACCURACY ---
+  Running: [FINANCIAL_ACCURACY | Strict Numeric Parsing] parseStrictNumber accepts standard numbers and formatted currency strings ... [Shift Lifecycle] Permanent customer shifts preserved intact.
+[32mPASSED[0m
+  Running: [FINANCIAL_ACCURACY | Strict Numeric Parsing] parseStrictNumber strictly rejects malformed strings such as '27abc', '27.5.5', Infinity, NaN ... [Shift Lifecycle] Permanent customer shifts preserved intact.
+[32mPASSED[0m
+  Running: [FINANCIAL_ACCURACY | Historical Purchase Price Accuracy] calculateDailyReportMetrics uses transaction snapshot for confirmed profit ... [Shift Lifecycle] Permanent customer shifts preserved intact.
+[32mPASSED[0m
+  Running: [FINANCIAL_ACCURACY | Historical Purchase Price Accuracy] calculateDailyReportMetrics reports estimated profit when snapshot missing ... [Shift Lifecycle] Permanent customer shifts preserved intact.
+[32mPASSED[0m
+  Running: [FINANCIAL_ACCURACY | Historical Purchase Price Accuracy] Snapshot takes precedence over subsequent catalogue price changes ... [Shift Lifecycle] Permanent customer shifts preserved intact.
+[32mPASSED[0m
+
+[Teardown] Cleaning up @firebase/rules-unit-testing environment...
+[Teardown] Test environment closed cleanly.
+
+================================================================================
+TEST RUN COMPLETE: 304 Total Tests Executed Across All Categorized Suites
+  PASSED: 304
+  FAILED: 0
+  OVERALL SUCCESS RATE: 100.0%
+--------------------------------------------------------------------------------
+DETAILED TEST SUITE BREAKDOWN BY ARCHITECTURAL CATEGORY:
+  1. Genuine Cloud Firestore Emulator Security Tests: 162 executed, 162 passed, 0 failed
+  2. OfflineDraftStore & IndexedDB Unit Tests:        31 executed, 31 passed, 0 failed
+  3. SwatMilkApp Client Integration Tests:            66 executed, 66 passed, 0 failed
+  4. Public Registration & Account Recovery Tests:    33 executed, 33 passed, 0 failed
+  5. Strict Numeric & Historical Financial Tests:     12 executed, 12 passed, 0 failed
+================================================================================
+CATEGORY TOTALS VERIFICATION: 162 + 31 + 66 + 33 + 12 = 304 (Total: 304)
+
+ALL TESTS PASSED WITH 0 FAILURES AGAINST GENUINE FIRESTORE EMULATOR!
+[32m[1m+ [22m[39m Script exited successfully (code 0)
+[36m[1mi  emulators:[22m[39m Shutting down emulators.
+[36m[1mi  firestore:[22m[39m Stopping Firestore Emulator
+[33m[1m! [22m[39m Firestore Emulator has exited upon receiving signal: SIGINT
+[36m[1mi  hub:[22m[39m Stopping emulator hub
+[36m[1mi  logging:[22m[39m Stopping Logging Emulator
+
+================================================================================
+EXECUTION SUMMARY:
+Ended At: 2026-11-16T22:30:02+05:30
+Process Exit Code: 0
+================================================================================

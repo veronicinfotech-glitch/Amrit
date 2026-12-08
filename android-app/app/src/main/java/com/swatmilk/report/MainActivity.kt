@@ -87,13 +87,33 @@ class MainActivity : ComponentActivity() {
                     if (base64Data == null) return@runOnUiThread
                     val cleanBase64 = if (base64Data.contains(",")) base64Data.split(",")[1] else base64Data
                     val pdfBytes = Base64.decode(cleanBase64, Base64.DEFAULT)
-                    val name = fileName ?: "SwatMilk_Invoice_${System.currentTimeMillis()}.pdf"
-                    
-                    val downloadsDir = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS)
-                    if (!downloadsDir.exists()) downloadsDir.mkdirs()
-                    val file = File(downloadsDir, name)
-                    FileOutputStream(file).use { it.write(pdfBytes) }
-                    
+                    val name = fileName ?: "Amrit_Invoice_${System.currentTimeMillis()}.pdf"
+
+                    var saved = false
+                    if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.Q) {
+                        try {
+                            val contentValues = android.content.ContentValues().apply {
+                                put(android.provider.MediaStore.MediaColumns.DISPLAY_NAME, name)
+                                put(android.provider.MediaStore.MediaColumns.MIME_TYPE, "application/pdf")
+                                put(android.provider.MediaStore.MediaColumns.RELATIVE_PATH, android.os.Environment.DIRECTORY_DOWNLOADS)
+                            }
+                            val uri = activity.contentResolver.insert(android.provider.MediaStore.Downloads.EXTERNAL_CONTENT_URI, contentValues)
+                            if (uri != null) {
+                                activity.contentResolver.openOutputStream(uri)?.use { it.write(pdfBytes) }
+                                saved = true
+                            }
+                        } catch (e: Exception) {
+                            e.printStackTrace()
+                        }
+                    }
+
+                    if (!saved) {
+                        val downloadsDir = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS)
+                        if (!downloadsDir.exists()) downloadsDir.mkdirs()
+                        val file = File(downloadsDir, name)
+                        FileOutputStream(file).use { it.write(pdfBytes) }
+                    }
+
                     Toast.makeText(activity, "PDF Saved to Downloads: $name", Toast.LENGTH_LONG).show()
                 } catch (e: Exception) {
                     e.printStackTrace()
@@ -109,7 +129,7 @@ class MainActivity : ComponentActivity() {
                     if (base64Data == null) return@runOnUiThread
                     val cleanBase64 = if (base64Data.contains(",")) base64Data.split(",")[1] else base64Data
                     val pdfBytes = Base64.decode(cleanBase64, Base64.DEFAULT)
-                    val name = fileName ?: "SwatMilk_Doc_${System.currentTimeMillis()}.pdf"
+                    val name = fileName ?: "Amrit_Doc_${System.currentTimeMillis()}.pdf"
                     
                     val cacheFile = File(activity.cacheDir, name)
                     FileOutputStream(cacheFile).use { it.write(pdfBytes) }
@@ -122,6 +142,7 @@ class MainActivity : ComponentActivity() {
                     
                     val intent = Intent(Intent.ACTION_VIEW).apply {
                         setDataAndType(contentUri, "application/pdf")
+                        clipData = android.content.ClipData.newRawUri("PDF", contentUri)
                         addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
                         addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                     }
@@ -157,6 +178,7 @@ class MainActivity : ComponentActivity() {
                     val sendIntent = Intent(Intent.ACTION_SEND).apply {
                         type = "application/pdf"
                         putExtra(Intent.EXTRA_STREAM, contentUri)
+                        clipData = android.content.ClipData.newRawUri("PDF", contentUri)
                         if (!caption.isNullOrEmpty()) {
                             putExtra(Intent.EXTRA_TEXT, caption)
                         }
@@ -199,19 +221,29 @@ class MainActivity : ComponentActivity() {
             settings.domStorageEnabled = true
             settings.allowFileAccess = true
             settings.allowContentAccess = true
+            settings.allowFileAccessFromFileURLs = true
+            settings.allowUniversalAccessFromFileURLs = true
             settings.databaseEnabled = true
             settings.useWideViewPort = true
             settings.loadWithOverviewMode = true
-            settings.setSupportZoom(true)
-            settings.builtInZoomControls = true
+            settings.setSupportZoom(false)
+            settings.builtInZoomControls = false
             settings.displayZoomControls = false
+            settings.textZoom = 100
+            settings.cacheMode = WebSettings.LOAD_DEFAULT
+            settings.mixedContentMode = WebSettings.MIXED_CONTENT_ALWAYS_ALLOW
+            setLayerType(android.view.View.LAYER_TYPE_HARDWARE, null)
+            isVerticalScrollBarEnabled = false
+            isHorizontalScrollBarEnabled = false
 
             addJavascriptInterface(WebAppInterface(this@MainActivity, this), "AndroidPrint")
 
             setDownloadListener { url, _, _, _, _ ->
                 try {
-                    val intent = Intent(Intent.ACTION_VIEW, Uri.parse(url))
-                    startActivity(intent)
+                    if (url != null && !url.startsWith("blob:") && !url.startsWith("data:")) {
+                        val intent = Intent(Intent.ACTION_VIEW, Uri.parse(url))
+                        startActivity(intent)
+                    }
                 } catch (e: Exception) {
                     e.printStackTrace()
                 }
@@ -239,7 +271,38 @@ class MainActivity : ComponentActivity() {
 
             webChromeClient = object : WebChromeClient() {
                 override fun onJsAlert(view: WebView?, url: String?, message: String?, result: JsResult?): Boolean {
-                    return super.onJsAlert(view, url, message, result)
+                    try {
+                        android.app.AlertDialog.Builder(this@MainActivity)
+                            .setTitle("Amrit")
+                            .setMessage(message ?: "")
+                            .setPositiveButton(android.R.string.ok) { _, _ -> result?.confirm() }
+                            .setOnCancelListener { result?.cancel() }
+                            .setCancelable(true)
+                            .create()
+                            .show()
+                        return true
+                    } catch (e: Exception) {
+                        result?.cancel()
+                        return true
+                    }
+                }
+
+                override fun onJsConfirm(view: WebView?, url: String?, message: String?, result: JsResult?): Boolean {
+                    try {
+                        android.app.AlertDialog.Builder(this@MainActivity)
+                            .setTitle("Amrit")
+                            .setMessage(message ?: "")
+                            .setPositiveButton(android.R.string.ok) { _, _ -> result?.confirm() }
+                            .setNegativeButton(android.R.string.cancel) { _, _ -> result?.cancel() }
+                            .setOnCancelListener { result?.cancel() }
+                            .setCancelable(true)
+                            .create()
+                            .show()
+                        return true
+                    } catch (e: Exception) {
+                        result?.cancel()
+                        return true
+                    }
                 }
             }
 

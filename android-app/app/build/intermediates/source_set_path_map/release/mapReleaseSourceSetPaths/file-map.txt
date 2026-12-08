@@ -1,0 +1,61 @@
+com.swatmilk.report.app-work-runtime-ktx-2.9.1-0 C:\Users\Harshil Danidhariya\.gradle\caches\transforms-4\00bc85db53b9b3bdcc0227244dd70ba2\transformed\work-runtime-ktx-2.9.1\res
+com.swatmilk.report.app-lifecycle-viewmodel-savedstate-2.8.4-1 C:\Users\Harshil Danidhariya\.gradle\caches\transforms-4\00d3520ab796e70d9b74ab1190b2c9a3\transformed\lifecycle-viewmodel-savedstate-2.8.4\res
+com.swatmilk.report.app-work-runtime-2.9.1-2 C:\Users\Harshil Danidhariya\.gradle\caches\transforms-4\092a64d518963dc95d46d1ad0df67311\transformed\work-runtime-2.9.1\res
+com.swatmilk.report.app-navigation-runtime-2.7.7-3 C:\Users\Harshil Danidhariya\.gradle\caches\transforms-4\1160b7e08b3bd9fa4bb98d33d5d4ff6a\transformed\navigation-runtime-2.7.7\res
+com.swatmilk.report.app-ui-util-release-4 C:\Users\Harshil Danidhariya\.gradle\caches\transforms-4\12f31c924b95944e766dc229299e297f\transformed\ui-util-release\res
+com.swatmilk.report.app-runtime-saveable-release-5 C:\Users\Harshil Danidhariya\.gradle\caches\transforms-4\13402e3a26718484d4b25b182351c066\transformed\runtime-saveable-release\res
+com.swatmilk.report.app-savedstate-ktx-1.2.1-6 C:\Users\Harshil Danidhariya\.gradle\caches\transforms-4\1628127ddc56ff68e7034188beb3e084\transformed\savedstate-ktx-1.2.1\res
+com.swatmilk.report.app-core-runtime-2.2.0-7 C:\Users\Harshil Danidhariya\.gradle\caches\transforms-4\1d93de4294813e4390771a6b34f8be4d\transformed\core-runtime-2.2.0\res
+com.swatmilk.report.app-ui-unit-release-8 C:\Users\Harshil Danidhariya\.gradle\caches\transforms-4\2199ded8a96eccaae671bc49b395e633\transformed\ui-unit-release\res
+com.swatmilk.report.app-material3-release-9 C:\Users\Harshil Danidhariya\.gradle\caches\transforms-4\23e8daf379d566e8bf1efbd02440d82d\transformed\material3-release\res
+com.swatmilk.report.app-activity-compose-1.9.1-10 C:\Users\Harshil Danidhariya\.gradle\caches\transforms-4\2716628a590185793b581d625545f3d4\transformed\activity-compose-1.9.1\res
+com.swatmilk.report.app-activity-1.9.1-11 C:\Users\Harshil Danidhariya\.gradle\caches\transforms-4\293d37139e0f150cbe695d9bed377f43\transformed\activity-1.9.1\res
+com.swatmilk.report.app-animation-core-release-12 C:\Users\Harshil Danidhariya\.gradle\caches\transforms-4\2d910cf7f9fffecec20e8b086a626b56\transformed\animation-core-release\res
+com.swatmilk.report.app-profileinstaller-1.3.1-13 C:\Users\Harshil Danidhariya\.gradle\caches\transforms-4\342cd713ad548496d4e584ca8255f6db\transformed\profileinstaller-1.3.1\res
+com.swatmilk.report.app-lifecycle-runtime-release-14 C:\Users\Harshil Danidhariya\.gradle\caches\transforms-4\377e96212f6de81c3c5b1b8b27a97acc\transformed\lifecycle-runtime-release\res
+com.swatmilk.report.app-core-ktx-1.13.1-15 C:\Users\Harshil Danidhariya\.gradle\caches\transforms-4\3d490c1c46163c41f0bd13bf3e51a92c\transformed\core-ktx-1.13.1\res
+com.swatmilk.report.app-navigation-compose-2.7.7-16 C:\Users\Harshil Danidhariya\.gradle\caches\transforms-4\46d2ca7744ca5e1695bf6dc357ea693f\transformed\navigation-compose-2.7.7\res
+com.swatmilk.report.app-runtime-release-17 C:\Users\Harshil Danidhariya\.gradle\caches\transforms-4\48e0f0f4aa163c5fe36141bb4b41fc8f\transformed\runtime-release\res
+com.swatmilk.report.app-material-ripple-release-18 C:\Users\Harshil Danidhariya\.gradle\caches\transforms-4\57394faa3ea48a1eb5b5641983eeacc1\transformed\material-ripple-release\res
+com.swatmilk.report.app-room-ktx-2.6.1-19 C:\Users\Harshil Danidhariya\.gradle\caches\transforms-4\5dbf701e5e94dbabb71c6684d571b5e7\transformed\room-ktx-2.6.1\res
+com.swatmilk.report.app-emoji2-1.3.0-20 C:\Users\Harshil Danidhariya\.gradle\caches\transforms-4\679d0c6a0cd6c08961250e5ee2c5cf98\transformed\emoji2-1.3.0\res
+com.swatmilk.report.app-sqlite-2.4.0-21 C:\Users\Harshil Danidhariya\.gradle\caches\transforms-4\683f8dc5bf6976c59766f98728e5b79c\transformed\sqlite-2.4.0\res
+com.swatmilk.report.app-ui-text-release-22 C:\Users\Harshil Danidhariya\.gradle\caches\transforms-4\6c668a377bd628287ec50642e943bfc1\transformed\ui-text-release\res
+com.swatmilk.report.app-material-icons-core-release-23 C:\Users\Harshil Danidhariya\.gradle\caches\transforms-4\71533f2208a0c40f475a1821a9d06135\transformed\material-icons-core-release\res
+com.swatmilk.report.app-core-1.13.1-24 C:\Users\Harshil Danidhariya\.gradle\caches\transforms-4\765966058865d32642dfcc6312e6eb4e\transformed\core-1.13.1\res
+com.swatmilk.report.app-ui-graphics-release-25 C:\Users\Harshil Danidhariya\.gradle\caches\transforms-4\7dac1aae0a7c24847a70f2354b3fe35f\transformed\ui-graphics-release\res
+com.swatmilk.report.app-material-icons-extended-release-26 C:\Users\Harshil Danidhariya\.gradle\caches\transforms-4\7dc4c014b523e7a224f4cf1ddd363cd4\transformed\material-icons-extended-release\res
+com.swatmilk.report.app-lifecycle-runtime-ktx-release-27 C:\Users\Harshil Danidhariya\.gradle\caches\transforms-4\816898b80b41636e92cd1a05528873aa\transformed\lifecycle-runtime-ktx-release\res
+com.swatmilk.report.app-ui-release-28 C:\Users\Harshil Danidhariya\.gradle\caches\transforms-4\82ae42868ef27b459bc820e56b509723\transformed\ui-release\res
+com.swatmilk.report.app-activity-ktx-1.9.1-29 C:\Users\Harshil Danidhariya\.gradle\caches\transforms-4\831981e2bde9e678dec80d45a0f75d71\transformed\activity-ktx-1.9.1\res
+com.swatmilk.report.app-navigation-common-2.7.7-30 C:\Users\Harshil Danidhariya\.gradle\caches\transforms-4\83e2f881a04154900373da37edf0a1ba\transformed\navigation-common-2.7.7\res
+com.swatmilk.report.app-room-runtime-2.6.1-31 C:\Users\Harshil Danidhariya\.gradle\caches\transforms-4\8774efc1cb419bd5757c8220b5652a89\transformed\room-runtime-2.6.1\res
+com.swatmilk.report.app-ui-geometry-release-32 C:\Users\Harshil Danidhariya\.gradle\caches\transforms-4\8b0c60b6821d56d0d14b3b5466d2ce42\transformed\ui-geometry-release\res
+com.swatmilk.report.app-sqlite-framework-2.4.0-33 C:\Users\Harshil Danidhariya\.gradle\caches\transforms-4\8c60fd91936803f70b4afb8d2dc37b99\transformed\sqlite-framework-2.4.0\res
+com.swatmilk.report.app-lifecycle-viewmodel-compose-release-34 C:\Users\Harshil Danidhariya\.gradle\caches\transforms-4\90fc67bd7f6ebf06b0bd5ff7b5699924\transformed\lifecycle-viewmodel-compose-release\res
+com.swatmilk.report.app-lifecycle-viewmodel-release-35 C:\Users\Harshil Danidhariya\.gradle\caches\transforms-4\94aa6bfcc082b223023719193912ff37\transformed\lifecycle-viewmodel-release\res
+com.swatmilk.report.app-lifecycle-livedata-core-ktx-2.8.4-36 C:\Users\Harshil Danidhariya\.gradle\caches\transforms-4\9d489e6cf17a11d1398457e7952c0c1f\transformed\lifecycle-livedata-core-ktx-2.8.4\res
+com.swatmilk.report.app-savedstate-1.2.1-37 C:\Users\Harshil Danidhariya\.gradle\caches\transforms-4\a426d77a84ee280df552e67cc0a85607\transformed\savedstate-1.2.1\res
+com.swatmilk.report.app-ui-tooling-preview-release-38 C:\Users\Harshil Danidhariya\.gradle\caches\transforms-4\b40272f3801c810275a1abdcc23ce77b\transformed\ui-tooling-preview-release\res
+com.swatmilk.report.app-datastore-core-release-39 C:\Users\Harshil Danidhariya\.gradle\caches\transforms-4\b9c3a12815632f90e6c6e6aad9d45746\transformed\datastore-core-release\res
+com.swatmilk.report.app-lifecycle-livedata-2.8.4-40 C:\Users\Harshil Danidhariya\.gradle\caches\transforms-4\bd0948ec24c442c42aba637e0e718ae6\transformed\lifecycle-livedata-2.8.4\res
+com.swatmilk.report.app-animation-release-41 C:\Users\Harshil Danidhariya\.gradle\caches\transforms-4\bfe02e68fdcda6a2e6089d1b3db0104f\transformed\animation-release\res
+com.swatmilk.report.app-datastore-preferences-release-42 C:\Users\Harshil Danidhariya\.gradle\caches\transforms-4\cbee585e3d3049d1c853f77e08119bf5\transformed\datastore-preferences-release\res
+com.swatmilk.report.app-lifecycle-process-2.8.4-43 C:\Users\Harshil Danidhariya\.gradle\caches\transforms-4\cf95e7bbf29693813d6a62ac593ed56d\transformed\lifecycle-process-2.8.4\res
+com.swatmilk.report.app-foundation-layout-release-44 C:\Users\Harshil Danidhariya\.gradle\caches\transforms-4\d0eff9bb340d478941da63d56c4c3a7b\transformed\foundation-layout-release\res
+com.swatmilk.report.app-lifecycle-viewmodel-ktx-2.8.4-45 C:\Users\Harshil Danidhariya\.gradle\caches\transforms-4\d594049208dc377534e9a18895ce0ddb\transformed\lifecycle-viewmodel-ktx-2.8.4\res
+com.swatmilk.report.app-datastore-release-46 C:\Users\Harshil Danidhariya\.gradle\caches\transforms-4\da7c201375a081fc33e6e5daa9649a81\transformed\datastore-release\res
+com.swatmilk.report.app-customview-poolingcontainer-1.0.0-47 C:\Users\Harshil Danidhariya\.gradle\caches\transforms-4\df1c8cc103d8b7b2ce6e39bb7af6cf1d\transformed\customview-poolingcontainer-1.0.0\res
+com.swatmilk.report.app-annotation-experimental-1.4.0-48 C:\Users\Harshil Danidhariya\.gradle\caches\transforms-4\ec59297785dce29538c5a7fe963c468b\transformed\annotation-experimental-1.4.0\res
+com.swatmilk.report.app-foundation-release-49 C:\Users\Harshil Danidhariya\.gradle\caches\transforms-4\ef68e4a7802add91ca422f9ffa8a6267\transformed\foundation-release\res
+com.swatmilk.report.app-lifecycle-service-2.8.4-50 C:\Users\Harshil Danidhariya\.gradle\caches\transforms-4\f6c7a1fed9ac68d3426e24c57ad236b6\transformed\lifecycle-service-2.8.4\res
+com.swatmilk.report.app-startup-runtime-1.1.1-51 C:\Users\Harshil Danidhariya\.gradle\caches\transforms-4\fa169b14a4424ef7aee680a9a67de918\transformed\startup-runtime-1.1.1\res
+com.swatmilk.report.app-navigation-common-ktx-2.7.7-52 C:\Users\Harshil Danidhariya\.gradle\caches\transforms-4\faf12b7e4df9faff98240a508cfb6ac9\transformed\navigation-common-ktx-2.7.7\res
+com.swatmilk.report.app-lifecycle-livedata-core-2.8.4-53 C:\Users\Harshil Danidhariya\.gradle\caches\transforms-4\fceed293176c41214c09204630c5b332\transformed\lifecycle-livedata-core-2.8.4\res
+com.swatmilk.report.app-navigation-runtime-ktx-2.7.7-54 C:\Users\Harshil Danidhariya\.gradle\caches\transforms-4\ffaca4ecf2508c83b4de74baa8cea69d\transformed\navigation-runtime-ktx-2.7.7\res
+com.swatmilk.report.app-resValues-55 E:\Amrit\Amrit\android-app\app\build\generated\res\resValues\release
+com.swatmilk.report.app-packageReleaseResources-56 E:\Amrit\Amrit\android-app\app\build\intermediates\incremental\release\packageReleaseResources\merged.dir
+com.swatmilk.report.app-packageReleaseResources-57 E:\Amrit\Amrit\android-app\app\build\intermediates\incremental\release\packageReleaseResources\stripped.dir
+com.swatmilk.report.app-release-58 E:\Amrit\Amrit\android-app\app\build\intermediates\merged_res\release\mergeReleaseResources
+com.swatmilk.report.app-main-59 E:\Amrit\Amrit\android-app\app\src\main\res
+com.swatmilk.report.app-release-60 E:\Amrit\Amrit\android-app\app\src\release\res

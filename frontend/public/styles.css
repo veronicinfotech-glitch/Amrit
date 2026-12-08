@@ -12,26 +12,59 @@
 }
 
 :root {
-  --primary-blue: #0860BC;
-  --light-blue: #5D9FE3;
-  --white: #FEFEFE;
-  --light-gray: #EFF0F0;
-  --medium-gray: #AEB4B3;
-  --dark-black: #030404;
-  --warm-yellow: #F0B24E;
-  --pale-blue: #C6D6E4;
+  /* ==========================================================================
+     APPROVED DESIGN TOKENS (Part 3.1)
+     ========================================================================== */
+  --arctic-navy: #0F2744;          /* Primary brand colour, header, primary buttons */
+  --obsidian-blue: #071526;        /* Secondary dark blue, dark accents */
+  --white: #FFFFFF;                /* Primary surface */
+  --bg-app: #F8FAFC;               /* Soft off-white application background */
+  --surface-secondary: #F1F5F9;    /* Light neutral grey secondary surfaces */
+  --text-charcoal: #0F172A;        /* Primary text */
+  --text-muted: #64748B;           /* Secondary text */
+  --status-green: #059669;         /* Restrained green for success / completed / collections */
+  --status-green-bg: #ECFDF5;
+  --status-green-border: #A7F3D0;
+  --status-red: #DC2626;           /* Restrained red for errors / outstanding balances / destructive */
+  --status-red-bg: #FEF2F2;
+  --status-red-border: #FECACA;
+  --border-subtle: #E2E8F0;
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 20px;
+  --radius-full: 9999px;
+
+  /* Legacy variable mappings (Preserving backward compatibility across all legacy components) */
+  --primary-blue: #0F2744;
+  --light-blue: #1E3A8A;
+  --light-gray: #F1F5F9;
+  --medium-gray: #94A3B8;
+  --dark-black: #0F172A;
+  --warm-yellow: #D97706;
+  --pale-blue: #E2E8F0;
 }
 
-html, body {
+html {
+  min-height: 100%;
+  height: auto;
+  overflow-x: hidden;
+}
+
+body {
   width: 100%;
-  height: 100%;
+  min-height: 100%;
+  height: auto;
   margin: 0;
   padding: 0;
   font-family: 'Plus Jakarta Sans', 'Noto Sans Gujarati', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-  background-color: #f1f5f9;
+  background-color: var(--bg-app);
   color: var(--dark-black);
   -webkit-tap-highlight-color: transparent;
   -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
   scrollbar-width: none !important;
   -ms-overflow-style: none !important;
 }
@@ -233,7 +266,27 @@ html, body {
 .text-left { text-align: left !important; }
 .text-center { text-align: center !important; }
 .text-right { text-align: right !important; }
-.text-\[10px\] { font-size: 10px !important; }
+/* High-Readability Large Typography Scale */
+.text-\[8\.5px\] { font-size: 11.5px !important; }
+.text-\[9\.5px\] { font-size: 12.5px !important; }
+.text-\[10px\] { font-size: 13.5px !important; }
+.text-\[10\.5px\] { font-size: 14px !important; }
+.text-\[11px\] { font-size: 14.5px !important; }
+.text-xs { font-size: 0.95rem !important; line-height: 1.35rem !important; }
+.text-sm { font-size: 1.08rem !important; line-height: 1.5rem !important; }
+.text-base { font-size: 1.22rem !important; line-height: 1.7rem !important; }
+.text-lg { font-size: 1.38rem !important; line-height: 1.85rem !important; }
+.text-xl { font-size: 1.6rem !important; line-height: 2.1rem !important; }
+.text-2xl { font-size: 1.95rem !important; line-height: 2.35rem !important; }
+.text-3xl { font-size: 2.35rem !important; line-height: 2.75rem !important; }
+.text-4xl { font-size: 2.85rem !important; line-height: 3.25rem !important; }
+
+/* Large Touch Target and Readability Overrides */
+input, select, textarea {
+  font-size: 16px !important;
+}
+
+.text-\[10px\]_old { font-size: 10px !important; }
 .text-\[11px\] { font-size: 11px !important; }
 .text-xs { font-size: 0.75rem !important; line-height: 1rem !important; }
 .text-sm { font-size: 0.875rem !important; line-height: 1.25rem !important; }
@@ -280,7 +333,8 @@ html, body {
 .bg-white\/20 { background-color: rgba(255, 255, 255, 0.2) !important; }
 .bg-white\/30 { background-color: rgba(255, 255, 255, 0.3) !important; }
 .bg-white\/95 { background-color: rgba(255, 255, 255, 0.95) !important; }
-.bg-gradient-to-r { background-image: linear-gradient(to right, var(--primary-blue), var(--light-blue)) !important; }
+.bg-gradient-amrit { background-image: linear-gradient(to right, var(--primary-blue), var(--light-blue)) !important; }
+.bg-gradient-to-r { background-image: linear-gradient(to right, var(--primary-blue), var(--light-blue)); }
 
 .text-white { color: #ffffff !important; }
 .text-\[\#030404\] { color: var(--dark-black) !important; }
@@ -430,46 +484,7 @@ table { width: 100%; border-collapse: collapse; }
   transition: all 0.2s ease;
 }
 .qty-capsule.active-qty {
-  background: linear-gradient(135deg, var(--primary-blue), var(--light-blue));
-  color: var(--white);
-  border-color: var(--primary-blue);
-  box-shadow: 0 2px 8px rgba(8, 96, 188, 0.25);
-}
-
-/* Google Button */
-.btn-google {
-  background: var(--white);
-  color: #3c4043;
-  border: 1.5px solid var(--medium-gray);
-  border-radius: 14px;
-  font-weight: 600;
-  cursor: pointer;
-  transition: all 0.2s ease;
-}
-.btn-google:hover {
-  background: #f8fafc;
-  border-color: var(--light-blue);
-}
-
-/* Input Fields */
-input, select, textarea {
-  outline: none;
-  font-family: inherit;
-}
-input:focus, select:focus, textarea:focus {
-  border-color: var(--primary-blue) !important;
-}
-
-/* Floating Action Button (+) */
-#fab-button {
-  position: fixed;
-  bottom: 74px;
-  right: calc(50% - 14rem + 16px);
-  z-index: 45;
-  width: 54px;
-  height: 54px;
-  border-radius: 50%;
-  background: linear-gradient(135deg, var(--primary-blue), var(--light-blue));
+  background: var(--arctic-navy);
   color: #ffffff;
   display: flex;
   align-items: center;
@@ -477,7 +492,7 @@ input:focus, select:focus, textarea:focus {
   font-size: 30px;
   font-weight: 900;
   border: 2.5px solid #ffffff;
-  box-shadow: 0 8px 24px rgba(8, 96, 188, 0.4);
+  box-shadow: 0 6px 20px rgba(15, 39, 68, 0.35);
   cursor: pointer;
   transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
 }
@@ -633,7 +648,7 @@ body.modal-open #bottom-navbar {
 @media print {
   @page {
     size: A4 portrait;
-    margin: 6mm 8mm;
+    margin: 5mm 6mm;
   }
   html, body {
     background: #ffffff !important;
@@ -643,19 +658,44 @@ body.modal-open #bottom-navbar {
     width: 100% !important;
     height: auto !important;
     overflow: visible !important;
+    font-size: 10px !important;
   }
   body * {
     visibility: hidden !important;
   }
   
-  /* ONLY print areas are visible */
+  /* Strict Logo Sizing so print never blows up onto 2 sheets */
+  img:not(.print-watermark) {
+    max-height: 40px !important;
+    max-width: 44px !important;
+    width: 40px !important;
+    height: 40px !important;
+    object-fit: contain !important;
+    display: inline-block !important;
+    vertical-align: middle !important;
+  }
+  .print-watermark {
+    max-width: 250px !important;
+    max-height: 250px !important;
+    opacity: 0.08 !important;
+  }
+
+  /* ALL printable containers are visible */
   #invoice-print-area, #invoice-print-area *,
-  #thermal-receipt-print-area, #thermal-receipt-print-area * {
+  #thermal-receipt-print-area, #thermal-receipt-print-area *,
+  #printable-passbook-content, #printable-passbook-content *,
+  #printable-invoice-content, #printable-invoice-content *,
+  #printable-tempo-sheet, #printable-tempo-sheet *,
+  #printable-all-orders-report, #printable-all-orders-report * {
     visibility: visible !important;
   }
   
   #invoice-print-area,
-  #thermal-receipt-print-area {
+  #thermal-receipt-print-area,
+  #printable-passbook-content,
+  #printable-invoice-content,
+  #printable-tempo-sheet,
+  #printable-all-orders-report {
     position: absolute !important;
     left: 0 !important;
     top: 0 !important;
@@ -664,16 +704,62 @@ body.modal-open #bottom-navbar {
     height: auto !important;
     overflow: visible !important;
     margin: 0 !important;
-    padding: 0 !important;
+    padding: 4px !important;
     display: block !important;
     visibility: visible !important;
     z-index: 999999 !important;
     background: #ffffff !important;
     box-shadow: none !important;
-    border: none !important;
+    border: 1.5px solid #000000 !important;
+    page-break-inside: auto !important;
+    break-inside: auto !important;
+  }
+
+  table {
+    width: 100% !important;
+    border-collapse: collapse !important;
+    page-break-inside: auto !important;
+    break-inside: auto !important;
+  }
+  thead {
+    display: table-header-group !important;
+  }
+  tbody {
+    display: table-row-group !important;
+  }
+  tr {
+    page-break-inside: avoid !important;
+    break-inside: avoid !important;
+  }
+  th, td {
+    border: 1px solid #000000 !important;
+    padding: 3px 5px !important;
+  }
+
+  
+  #printable-tempo-sheet {
+    max-height: 200mm !important;
+    overflow: hidden !important;
+    page-break-inside: avoid !important;
+    break-inside: avoid !important;
+  }
+  #printable-tempo-sheet table {
+    page-break-inside: avoid !important;
+    break-inside: avoid !important;
+  }
+  #printable-tempo-sheet tr {
+    page-break-inside: avoid !important;
+    break-inside: avoid !important;
+    height: 13.5px !important;
+  }
+  #printable-tempo-sheet td, #printable-tempo-sheet th {
+    padding: 0.5px 1.5px !important;
+    font-size: 7px !important;
+    line-height: 1.1 !important;
   }
 
   /* Completely eliminate ALL interactive buttons, navigations, headers, and modal overlays */
+  #app-splash-screen,
   #modal-container,
   #modal-content,
   #bottom-navbar,
@@ -695,31 +781,18 @@ body.modal-open #bottom-navbar {
    AUTH UI (LOGIN & SIGN UP) - EXACT MATCH FOR LATEST DESIGN MOCKUP
    ========================================================================== */
 .auth-page-wrapper {
-  background: linear-gradient(180deg, #EBF4FE 0%, #F5F9FD 35%, #FFFFFF 100%);
-  height: 100vh;
-  max-height: 100vh;
-  overflow: hidden;
+  background: #F8FAFC;
+  height: 100%; max-height: 100vh; width: 100%; overflow: hidden;
   position: relative;
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
-}
-
-@media (max-height: 640px) {
-  .auth-page-wrapper {
-    height: auto;
-    min-height: 100vh;
-    overflow-y: auto;
-  }
+  justify-content: flex-start;
 }
 
 .auth-wave-header {
-  background: linear-gradient(145deg, #0072F5 0%, #0055D4 55%, #003FB5 100%);
+  background: #0F2744;
   position: relative;
-  padding-top: 12px;
-  padding-bottom: 34px;
-  padding-left: 18px;
-  padding-right: 18px;
+  padding: 14px 18px 24px 18px;
   color: #FFFFFF;
   overflow: visible;
   flex-shrink: 0;
@@ -751,8 +824,7 @@ body.modal-open #bottom-navbar {
 }
 
 .auth-concentric-badge-outer {
-  width: 80px;
-  height: 80px;
+  width: 68px; height: 68px;
   border-radius: 9999px;
   background: rgba(255, 255, 255, 0.16);
   display: flex;
@@ -764,8 +836,7 @@ body.modal-open #bottom-navbar {
 }
 
 .auth-concentric-badge-middle {
-  width: 70px;
-  height: 70px;
+  width: 58px; height: 58px;
   border-radius: 9999px;
   background: rgba(255, 255, 255, 0.32);
   display: flex;
@@ -774,8 +845,7 @@ body.modal-open #bottom-navbar {
 }
 
 .auth-concentric-badge-inner {
-  width: 60px;
-  height: 60px;
+  width: 48px; height: 48px;
   border-radius: 9999px;
   background: #FFFFFF;
   display: flex;
@@ -790,9 +860,9 @@ body.modal-open #bottom-navbar {
 .auth-card-floating {
   background: #FFFFFF;
   border-radius: 24px;
-  box-shadow: 0 10px 30px -4px rgba(0, 102, 235, 0.10), 0 0 0 1px rgba(214, 228, 247, 0.6);
-  padding: 16px 16px 16px 16px;
-  margin: -24px 14px 10px 14px;
+  box-shadow: 0 4px 20px -2px rgba(15, 39, 68, 0.08), 0 0 0 1px rgba(226, 232, 240, 0.8);
+  padding: 16px 18px;
+  margin: -14px 14px 8px 14px;
   position: relative;
   z-index: 20;
 }
@@ -810,8 +880,8 @@ body.modal-open #bottom-navbar {
 
 .auth-input-item:focus-within {
   background: #FFFFFF;
-  border-color: #0077FF;
-  box-shadow: 0 0 0 3px rgba(0, 119, 255, 0.14);
+  border-color: #0F2744;
+  box-shadow: 0 0 0 3px rgba(15, 39, 68, 0.12);
 }
 
 .auth-input-icon-box {
@@ -861,14 +931,14 @@ body.modal-open #bottom-navbar {
 }
 
 .auth-gradient-pill-btn {
-  background: linear-gradient(90deg, #0075FF 0%, #0054D6 100%);
+  background: #0F2744;
   border-radius: 9999px;
-  padding: 5px 22px 5px 6px;
+  padding: 8px 24px 8px 10px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   min-width: 190px;
-  box-shadow: 0 8px 22px rgba(0, 117, 255, 0.42);
+  box-shadow: 0 4px 14px rgba(15, 39, 68, 0.25);
   transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
   color: #FFFFFF;
   cursor: pointer;
@@ -907,12 +977,12 @@ body.modal-open #bottom-navbar {
 }
 
 .auth-trial-card {
-  background: linear-gradient(135deg, #0066EB 0%, #004DC9 100%);
+  background: #0F2744;
   border-radius: 20px;
-  padding: 12px 14px;
-  margin: 0 14px 8px 14px;
+  padding: 10px 12px;
+  margin: 0 14px 12px 14px;
   color: #FFFFFF;
-  box-shadow: 0 10px 24px rgba(0, 102, 235, 0.25);
+  box-shadow: 0 4px 16px rgba(15, 39, 68, 0.20);
   position: relative;
   overflow: hidden;
   text-align: left;
@@ -935,3 +1005,252 @@ body.modal-open #bottom-navbar {
 }
 
 
+
+
+/* Mobile Responsiveness Improvements */
+@media (max-width: 640px) {
+  body, #app-container {
+    overflow-x: hidden !important;
+    width: 100% !important;
+  }
+  .invoice-box, #printable-passbook-content {
+    padding: 12px !important;
+    border-radius: 16px !important;
+  }
+  .invoice-modal-wrapper {
+    max-width: 96vw !important;
+    margin: 0 auto !important;
+  }
+}
+
+/* Mobile Tempo Sheet Table Responsiveness */
+.tempo-table-scroll-wrapper {
+  overflow-x: auto !important;
+  -webkit-overflow-scrolling: touch !important;
+  width: 100% !important;
+  max-width: 100% !important;
+}
+
+@media (max-width: 768px) {
+  .tempo-table-scroll-wrapper table {
+    font-size: 7.5px !important;
+  }
+  .tempo-table-scroll-wrapper th, 
+  .tempo-table-scroll-wrapper td {
+    padding: 2.5px 2px !important;
+  }
+  .tempo-table-scroll-wrapper th:first-child,
+  .tempo-table-scroll-wrapper td:first-child {
+    position: sticky !important;
+    left: 0 !important;
+    background: #ffffff !important;
+    z-index: 10 !important;
+    box-shadow: 2px 0 4px rgba(0,0,0,0.08) !important;
+  }
+  .tempo-table-scroll-wrapper thead th:first-child {
+    background: #e6f4ea !important;
+  }
+}
+
+/* Hide spin buttons on number inputs for clean rounded pill design */
+input[type=number]::-webkit-inner-spin-button, 
+input[type=number]::-webkit-outer-spin-button { 
+  -webkit-appearance: none !important; 
+  margin: 0 !important; 
+}
+input[type=number] {
+  -moz-appearance: textfield !important;
+}
+
+
+/* ==========================================================================
+   MOBILE FULLY RESPONSIVE INVOICE & BILL PREVIEW (Image 1 Fix)
+   ========================================================================== */
+.invoice-viewport-container {
+  width: 100% !important;
+  max-width: 100% !important;
+  overflow-x: auto !important;
+  overflow-y: auto !important;
+  -webkit-overflow-scrolling: touch !important;
+  box-sizing: border-box !important;
+}
+
+@media (max-width: 820px) {
+  .invoice-modal-wrapper {
+    max-height: 98vh !important;
+    width: 100% !important;
+  }
+  .invoice-viewport-container {
+    padding: 6px 4px !important;
+    display: flex !important;
+    justify-content: center !important;
+    align-items: flex-start !important;
+  }
+  #printable-invoice-content {
+    max-width: 100% !important;
+    transform-origin: top center !important;
+  }
+}
+
+/* Image 3: Responsive Action Buttons for Invoices and Reports */
+#btn-modal-save, #btn-modal-download, #btn-modal-share {
+  flex: 1 1 0% !important;
+  min-width: 0 !important;
+  white-space: nowrap !important;
+  box-sizing: border-box !important;
+}
+
+@media (max-width: 420px) {
+  #btn-modal-save, #btn-modal-download, #btn-modal-share {
+    padding-left: 3px !important;
+    padding-right: 3px !important;
+    font-size: 10px !important;
+    letter-spacing: -0.2px !important;
+  }
+}
+
+@media (max-width: 350px) {
+  #btn-modal-save, #btn-modal-download, #btn-modal-share {
+    padding-left: 2px !important;
+    padding-right: 2px !important;
+    font-size: 9px !important;
+    letter-spacing: -0.4px !important;
+  }
+}
+
+
+/* ==========================================================================
+   APPROVED DESIGN SYSTEM REUSABLE CLASSES (Part 3)
+   ========================================================================== */
+.bg-arctic-navy { background-color: #0F2744 !important; }
+.text-arctic-navy { color: #0F2744 !important; }
+.border-arctic-navy { border-color: #0F2744 !important; }
+.bg-obsidian-blue { background-color: #071526 !important; }
+.text-obsidian-blue { color: #071526 !important; }
+.bg-app-soft { background-color: #F8FAFC !important; }
+.text-charcoal { color: #0F172A !important; }
+.text-muted { color: #64748B !important; }
+
+.card-modern {
+  background-color: #FFFFFF !important;
+  border: 1px solid #E2E8F0 !important;
+  border-radius: 16px !important;
+  box-shadow: 0 1px 3px rgba(15, 39, 68, 0.05) !important;
+  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1) !important;
+}
+.card-modern:hover {
+  border-color: #CBD5E1 !important;
+  box-shadow: 0 4px 12px rgba(15, 39, 68, 0.08) !important;
+}
+
+.btn-primary {
+  background-color: #0F2744 !important;
+  color: #FFFFFF !important;
+  border: 1px solid #0F2744 !important;
+  border-radius: 12px !important;
+  font-weight: 700 !important;
+  cursor: pointer !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  transition: all 0.18s cubic-bezier(0.4, 0, 0.2, 1) !important;
+}
+.btn-primary:hover {
+  background-color: #1E3A8A !important;
+  border-color: #1E3A8A !important;
+}
+.btn-primary:active {
+  transform: scale(0.96) !important;
+}
+
+.btn-secondary {
+  background-color: #F1F5F9 !important;
+  color: #0F172A !important;
+  border: 1px solid #E2E8F0 !important;
+  border-radius: 12px !important;
+  font-weight: 700 !important;
+  cursor: pointer !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  transition: all 0.18s cubic-bezier(0.4, 0, 0.2, 1) !important;
+}
+.btn-secondary:hover {
+  background-color: #E2E8F0 !important;
+  border-color: #CBD5E1 !important;
+}
+.btn-secondary:active {
+  transform: scale(0.96) !important;
+}
+
+.btn-destructive {
+  background-color: #FEF2F2 !important;
+  color: #DC2626 !important;
+  border: 1px solid #FECACA !important;
+  border-radius: 12px !important;
+  font-weight: 700 !important;
+  cursor: pointer !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  transition: all 0.18s cubic-bezier(0.4, 0, 0.2, 1) !important;
+}
+.btn-destructive:hover {
+  background-color: #FEE2E2 !important;
+  border-color: #FCA5A5 !important;
+}
+.btn-destructive:active {
+  transform: scale(0.96) !important;
+}
+
+.badge-success {
+  background-color: #ECFDF5 !important;
+  color: #059669 !important;
+  border: 1px solid #A7F3D0 !important;
+  border-radius: 9999px !important;
+  font-weight: 700 !important;
+  display: inline-flex !important;
+  align-items: center !important;
+}
+
+.badge-danger {
+  background-color: #FEF2F2 !important;
+  color: #DC2626 !important;
+  border: 1px solid #FECACA !important;
+  border-radius: 9999px !important;
+  font-weight: 700 !important;
+  display: inline-flex !important;
+  align-items: center !important;
+}
+
+.badge-neutral {
+  background-color: #F1F5F9 !important;
+  color: #475569 !important;
+  border: 1px solid #E2E8F0 !important;
+  border-radius: 9999px !important;
+  font-weight: 700 !important;
+  display: inline-flex !important;
+  align-items: center !important;
+}
+
+.badge-navy {
+  background-color: #F0F4F8 !important;
+  color: #0F2744 !important;
+  border: 1px solid #CBD5E1 !important;
+  border-radius: 9999px !important;
+  font-weight: 700 !important;
+  display: inline-flex !important;
+  align-items: center !important;
+}
+
+
+/* Fast Touch & Mobile Button Optimization */
+button, [role="button"], input[type="button"], input[type="submit"], input[type="reset"] {
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+  -webkit-user-select: none;
+}
+button > *, [role="button"] > * {
+  pointer-events: none;
+}

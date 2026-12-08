@@ -61,6 +61,9 @@ CREATE TABLE IF NOT EXISTS members (
   photo_url TEXT,
   default_milk_type TEXT DEFAULT 'cow' CHECK (default_milk_type IN ('cow', 'buffalo', 'mixed', 'other')),
   notes TEXT,
+  shift TEXT DEFAULT '',
+  shift_conflict_json TEXT DEFAULT NULL,
+  show_in_home INTEGER DEFAULT 1,
   is_deleted INTEGER DEFAULT 0,
   created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
   updated_at DATETIME DEFAULT CURRENT_TIMESTAMP,
@@ -231,3 +234,73 @@ CREATE INDEX IF NOT EXISTS idx_payments_member_date ON payments(member_id, payme
 CREATE INDEX IF NOT EXISTS idx_settlements_member ON settlements(member_id, start_date, end_date);
 CREATE INDEX IF NOT EXISTS idx_audit_created ON audit_logs(created_at);
 CREATE INDEX IF NOT EXISTS idx_rates_active ON milk_rates(center_id, milk_type, is_active, effective_from);
+
+CREATE TABLE IF NOT EXISTS customer_ledger (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  center_id INTEGER REFERENCES milk_centers(id) ON DELETE CASCADE,
+  member_id INTEGER NOT NULL REFERENCES members(id) ON DELETE CASCADE,
+  member_code TEXT NOT NULL,
+  transaction_date DATE NOT NULL,
+  type TEXT NOT NULL CHECK (type IN ('jama', 'baki')),
+  amount REAL NOT NULL CHECK (amount >= 0),
+  reference_type TEXT DEFAULT 'payment' CHECK (reference_type IN ('payment', 'invoice', 'milk_bill', 'opening_balance', 'adjustment')),
+  reference_no TEXT,
+  description TEXT,
+  balance_after REAL NOT NULL DEFAULT 0.0,
+  created_by INTEGER REFERENCES users(id),
+  created_at DATETIME DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS tempo_orders (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  center_id INTEGER REFERENCES milk_centers(id) ON DELETE CASCADE,
+  order_no TEXT NOT NULL,
+  member_id INTEGER REFERENCES members(id) ON DELETE SET NULL,
+  member_code TEXT,
+  member_name TEXT NOT NULL,
+  mobile TEXT,
+  village TEXT,
+  shift TEXT NOT NULL CHECK (shift IN ('Morning', 'Evening', 'All')),
+  order_date DATE NOT NULL,
+  product_id INTEGER REFERENCES products(id),
+  product_name TEXT NOT NULL,
+  quantity REAL NOT NULL DEFAULT 1,
+  pouches INTEGER NOT NULL DEFAULT 1,
+  crates REAL NOT NULL DEFAULT 0.04,
+  rate REAL NOT NULL DEFAULT 0,
+  amount REAL NOT NULL DEFAULT 0,
+  status TEXT DEFAULT 'pending' CHECK (status IN ('pending', 'delivered', 'completed', 'cancelled')),
+  completed_at DATETIME,
+  is_deleted INTEGER DEFAULT 0,
+  created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+  updated_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+  is_archived INTEGER DEFAULT 0,
+  archived_at DATETIME DEFAULT NULL,
+  base_quantity REAL DEFAULT 1,
+  order_multiplier REAL DEFAULT 1,
+  final_quantity REAL DEFAULT 1,
+  items_json TEXT DEFAULT NULL,
+  total_items INTEGER DEFAULT 1,
+  grand_total REAL DEFAULT 0,
+  paid_amount REAL DEFAULT 0,
+  remaining_balance REAL DEFAULT 0,
+  morning_order_status TEXT DEFAULT 'none',
+  evening_order_status TEXT DEFAULT 'none'
+);
+
+CREATE TABLE IF NOT EXISTS customer_visits (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  visit_id TEXT UNIQUE NOT NULL,
+  center_id INTEGER NOT NULL REFERENCES milk_centers(id) ON DELETE CASCADE,
+  distributor_id TEXT NOT NULL,
+  customer_id TEXT NOT NULL,
+  business_date DATE NOT NULL,
+  shift TEXT NOT NULL CHECK (shift IN ('morning', 'evening', 'Morning', 'Evening')),
+  status TEXT NOT NULL DEFAULT 'visited_no_order',
+  created_by TEXT,
+  sync_status TEXT DEFAULT 'synced',
+  created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+  updated_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+  UNIQUE(center_id, customer_id, business_date, shift)
+);
+

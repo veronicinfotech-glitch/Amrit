@@ -1,0 +1,29 @@
+{
+  "users": {
+    "uid_admin": {
+      "uid": "uid_admin",
+      "username": "admin",
+      "email": "admin@amritmilk.com",
+      "role": "admin",
+      "distributor_id": "",
+      "full_name": "Amrit Milk Administrator",
+      "mobile": "9876543210",
+      "status": "active"
+    },
+    "uid_DIST-01": { "uid": "uid_DIST-01", "username": "dist01", "email": "dist01@amritmilk.com", "role": "distributor", "distributor_id": "DIST-01", "full_name": "Agency 01 Navagam", "status": "active" },
+    "uid_DIST-02": { "uid": "uid_DIST-02", "username": "dist02", "email": "dist02@amritmilk.com", "role": "distributor", "distributor_id": "DIST-02", "full_name": "Agency 02 Rajkot", "status": "active" },
+    "uid_DIST-03": { "uid": "uid_DIST-03", "username": "dist03", "email": "dist03@amritmilk.com", "role": "distributor", "distributor_id": "DIST-03", "full_name": "Agency 03 Gondal", "status": "active" },
+    "uid_DIST-04": { "uid": "uid_DIST-04", "username": "dist04", "email": "dist04@amritmilk.com", "role": "distributor", "distributor_id": "DIST-04", "full_name": "Agency 04 Jasdan", "status": "active" },
+    "uid_DIST-05": { "uid": "uid_DIST-05", "username": "dist05", "email": "dist05@amritmilk.com", "role": "distributor", "distributor_id": "DIST-05", "full_name": "Agency 05 Morbi", "status": "active" },
+    "uid_DIST-06": { "uid": "uid_DIST-06", "username": "dist06", "email": "dist06@amritmilk.com", "role": "distributor", "distributor_id": "DIST-06", "full_name": "Agency 06 Wankaner", "status": "active" },
+    "uid_DIST-07": { "uid": "uid_DIST-07", "username": "dist07", "email": "dist07@amritmilk.com", "role": "distributor", "distributor_id": "DIST-07", "full_name": "Agency 07 Jamnagar", "status": "active" },
+    "uid_DIST-08": { "uid": "uid_DIST-08", "username": "dist08", "email": "dist08@amritmilk.com", "role": "distributor", "distributor_id": "DIST-08", "full_name": "Agency 08 Dhrol", "status": "active" },
+    "uid_DIST-09": { "uid": "uid_DIST-09", "username": "dist09", "email": "dist09@amritmilk.com", "role": "distributor", "distributor_id": "DIST-09", "full_name": "Agency 09 Kalavad", "status": "active" },
+    "uid_DIST-10": { "uid": "uid_DIST-10", "username": "dist10", "email": "dist10@amritmilk.com", "role": "distributor", "distributor_id": "DIST-10", "full_name": "Agency 10 Junagadh", "status": "active" },
+    "uid_DIST-11": { "uid": "uid_DIST-11", "username": "dist11", "email": "dist11@amritmilk.com", "role": "distributor", "distributor_id": "DIST-11", "full_name": "Agency 11 Jetpur", "status": "active" },
+    "uid_DIST-12": { "uid": "uid_DIST-12", "username": "dist12", "email": "dist12@amritmilk.com", "role": "distributor", "distributor_id": "DIST-12", "full_name": "Agency 12 Dhoraji", "status": "active" }
+  },
+  "default_customers_count": 33,
+  "products_count": 33
+}
+

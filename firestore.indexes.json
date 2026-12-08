@@ -1,0 +1,33 @@
+{
+  "indexes": [
+    {
+      "collectionGroup": "orders",
+      "queryScope": "COLLECTION",
+      "fields": [
+        { "fieldPath": "distributor_id", "order": "ASCENDING" },
+        { "fieldPath": "order_date", "order": "DESCENDING" },
+        { "fieldPath": "created_at", "order": "DESCENDING" }
+      ]
+    },
+    {
+      "collectionGroup": "distributor_customers",
+      "queryScope": "COLLECTION",
+      "fields": [
+        { "fieldPath": "distributor_id", "order": "ASCENDING" },
+        { "fieldPath": "status", "order": "ASCENDING" },
+        { "fieldPath": "customer_code", "order": "ASCENDING" }
+      ]
+    },
+    {
+      "collectionGroup": "customer_ledger",
+      "queryScope": "COLLECTION",
+      "fields": [
+        { "fieldPath": "distributor_id", "order": "ASCENDING" },
+        { "fieldPath": "customer_id", "order": "ASCENDING" },
+        { "fieldPath": "transaction_date", "order": "DESCENDING" }
+      ]
+    }
+  ],
+  "fieldOverrides": []
+}
+

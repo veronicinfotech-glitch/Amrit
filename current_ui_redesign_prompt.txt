@@ -1,0 +1,1032 @@
+<USER_REQUEST>
+# AMRIT MILK MANAGEMENT APP — COMPLETE UI/UX REDESIGN
+## FINAL CONSOLIDATED IMPLEMENTATION INSTRUCTIONS FOR GOOGLE ANTIGRAVITY
+
+### PROJECT GOAL
+
+Redesign the complete existing Amrit Milk Management application into a premium, modern, minimal, professional and highly consistent application.
+
+The attached screenshots and approved UI references represent the desired visual direction.
+
+This is strictly a **frontend UI/UX redesign**.
+
+The most important requirement is:
+
+**CHANGE THE LOOK AND PRESENTATION. DO NOT CHANGE THE EXISTING FUNCTIONALITY.**
+
+The application already has working business workflows. Do not rebuild, replace or unnecessarily modify them.
+
+Preserve every existing feature, calculation, action, database operation, API, authentication flow, security restriction, offline workflow and historical record.
+
+The finished application should feel like a professionally designed commercial mobile application, with the simplicity and usability of applications such as WhatsApp, but with Amrit Milk's own branding, colour palette and visual identity.
+
+---
+
+# 1. FIRST: INSPECT THE EXISTING APPLICATION
+
+Before modifying any code, inspect the complete project.
+
+Project locations:
+
+- Main project: `E:\Amrit\Amrit`
+- Frontend: `E:\Amrit\Amrit\frontend\public`
+- Android project: `E:\Amrit\Amrit\android-app`
+- Firebase project: `amrit-c0ccf`
+- Android package: `com.swatmilk.report`
+
+Inspect:
+
+- Existing frontend architecture.
+- Existing JavaScript and CSS.
+- All existing screens.
+- Navigation and routing.
+- Existing reusable components.
+- Forms, buttons, dropdowns and dialogs.
+- Customer management.
+- Product management.
+- Order entry.
+- Tempo Sheet.
+- Jama/Baki and collection workflows.
+- Reports.
+- Profile and settings.
+- Gujarati localization.
+- Admin and distributor interfaces.
+- Android WebView and asset integration.
+- Existing responsive layouts.
+
+Prepare an inventory of all existing screens and their functionality.
+
+Identify which files control each screen and which styles are shared.
+
+Do not assume that a screen is unused simply because it is not included in the screenshots.
+
+Do not start deleting or replacing components before understanding their dependencies.
+
+---
+
+# 2. STRICT FUNCTIONALITY PRESERVATION
+
+This is the most important section of the entire task.
+
+The redesign must not change existing application behaviour.
+
+## Absolutely preserve:
+
+- Firebase Authentication.
+- Login and logout functionality.
+- Existing user roles.
+- Distributor permissions.
+- Admin permissions.
+- Firestore database structure.
+- Firestore security rules.
+- Existing API calls.
+- Existing business logic.
+- Existing financial calculations.
+- Existing customer records.
+- Existing product records.
+- Existing order records.
+- Existing payment and collection records.
+- Existing reports and calculations.
+- Offline functionality.
+- Synchronization.
+- Local caching.
+- Historical data.
+- Existing backup functionality.
+- Existing PDF generation.
+- Existing sharing functionality.
+
+Do not introduce new database fields or collections for visual redesign purposes.
+
+Do not change backend functions to simplify the frontend.
+
+Do not modify production Firebase configuration or deploy anything.
+
+Do not replace existing functionality with dummy implementations.
+
+### Important implementation principle
+
+When redesigning an existing component:
+
+1. Identify its existing data source.
+2. Identify its existing event handlers.
+3. Identify its existing business logic.
+4. Preserve all of them.
+5. Change only the visual structure and presentation.
+6. Test that the original action still works.
+
+If a button already performs an action, retain its original action.
+
+If a form already saves data, retain its original saving mechanism.
+
+If a control already updates a calculation, preserve its existing calculation logic.
+
+Do not create a new implementation when the existing implementation can be reused.
+
+---
+
+# 3. GLOBAL DESIGN SYSTEM
+
+Create one consistent design system for the entire application.
+
+Every screen must look like part of the same application.
+
+## 3.1 Brand colours
+
+Use the approved Amrit Milk colour direction:
+
+- Arctic Navy — primary brand colour.
+- Obsidian Blue — secondary brand colour.
+- White — primary surface.
+- Soft off-white — application background.
+- Charcoal — primary text.
+- Neutral grey — secondary text and supporting information.
+- Restrained green — successful actions and completed states.
+- Restrained red — errors and outstanding balances.
+
+Select appropriate exact colour values and define them centrally as reusable design tokens.
+
+Do not randomly introduce colours on different pages.
+
+Do not copy WhatsApp's green colour scheme.
+
+WhatsApp is only a reference for layout simplicity, profile organisation and interaction patterns.
+
+The Amrit Milk application must retain its own visual identity.
+
+## 3.2 Typography
+
+Make typography lighter and more professional.
+
+Use:
+- Regular for standard text.
+- Medium for labels and navigation.
+- Semibold where hierarchy requires it.
+- Bold only for important numbers, totals and primary highlights.
+
+Avoid excessive bold text.
+
+Avoid oversized headings and unnecessary decorative typography.
+
+Use a consistent typography scale throughout the application.
+
+Preserve Gujarati font rendering and localization.
+
+## 3.3 Containers and separators
+
+Reduce unnecessary:
+- Rounded rectangles.
+- Borders.
+- Shadows.
+- Nested cards.
+- Coloured backgrounds.
+- Decorative containers.
+
+Prefer:
+- Simple lists.
+- Clean sections.
+- Thin dividers.
+- Consistent alignment.
+- Generous whitespace.
+- Clear information hierarchy.
+
+Use subtle grey or dark-neutral separators instead of heavy black blurred shadows.
+
+Dividers should distinguish sections without making the interface look visually heavy.
+
+## 3.4 Icons
+
+Use one consistent icon style.
+
+Prefer simple, clean outline icons.
+
+Maintain consistent icon size, stroke and alignment.
+
+Do not mix unrelated icon libraries or styles.
+
+## 3.5 Reusable components
+
+Where appropriate, establish shared styles and reusable components for:
+
+- Screen headers.
+- Profile controls.
+- Navigation.
+- Section headings.
+- List rows.
+- Summary values.
+- Buttons.
+- Search fields.
+- Filter controls.
+- Quantity controls.
+- Form fields.
+- Dropdowns.
+- Dialogs.
+- Status indicators.
+
+Avoid creating duplicate styling for the same component on different screens.
+
+---
+
+# 4. GLOBAL NAVIGATION REDESIGN
+
+## 4.1 Bottom navigation
+
+The bottom navigation must contain exactly four destinations:
+
+1. Home
+2. Orders
+3. Bills
+4. Reports
+
+Do not add a fifth navigation item.
+
+Requirements:
+
+- Minimal professional appearance.
+- Consistent outline icons.
+- Clear active state.
+- Appropriate icon and text spacing.
+- Readable Gujarati labels.
+- Responsive sizing.
+- Comfortable touch targets.
+- Proper content spacing above the fixed navigation.
+
+Preserve existing navigation behaviour.
+
+## 4.2 Profile access
+
+Move Customers, Products and Settings into the profile area accessible through the top-right profile control.
+
+The profile control should open a dedicated Profile screen, not the existing floating popup menu.
+
+The Profile screen should have its own proper navigation and back button.
+
+All existing destinations must remain accessible.
+
+Do not delete the old screens or their functionality.
+
+---
+
+# 5. HOME PAGE REDESIGN
+
+Redesign the Home page with a clean, minimal dashboard.
+
+## 5.1 Customer list
+
+Current problem:
+
+Customer entries are displayed inside separate rounded rectangles with borders.
+
+Required change:
+
+- Remove unnecessary rounded rectangles.
+- Remove unnecessary borders around individual customer entries.
+- Display customer information as clean horizontal rows.
+- Separate customers using simple thin divider lines.
+- Use subtle visual depth only where necessary.
+- Maintain readable customer names and existing information.
+- Keep existing customer selection and interaction behaviour.
+
+The result should resemble a modern, minimal professional list.
+
+## 5.2 Dashboard summary values
+
+There is currently a heading displaying "Chalu" above three separate summary boxes.
+
+Required changes:
+
+- Remove the unnecessary "Chalu" heading if it is only decorative.
+- Remove the three oversized boxed containers.
+- Display the existing three values directly.
+- Use clear labels above or below their respective values.
+- Separate the three values using thin vertical dividers.
+- Keep the layout compact and aligned.
+- Use bold only for the important numbers.
+
+Do not change the underlying metrics or their calculations.
+
+Do not remove any existing information that is functionally necessary.
+
+## 5.3 Tempo Sheet button
+
+Redesign the Tempo Sheet action.
+
+Current problem:
+
+The existing button does not have a sufficiently polished appearance.
+
+Required design:
+
+- Create a professional, visually distinct Tempo Sheet action.
+- Use a small Indian goods-carrier tempo-inspired illustration or icon.
+- Use Amrit Milk's Arctic Navy and Obsidian Blue palette.
+- Keep the button compact and attractive.
+- Use a clear Tempo Sheet label.
+- Ensure the button looks like a functional primary action, not a decorative banner.
+
+The visual should communicate the Indian delivery tempo concept.
+
+Do not use an oversized illustration.
+
+Preserve the exact existing Tempo Sheet action and navigation.
+
+## 5.4 Search and Filter
+
+Redesign Search and Filter controls.
+
+Requirements:
+
+- Display them on one horizontal row.
+- Search should occupy the appropriate available width.
+- Filter should have a compact, clearly identifiable control.
+- Maintain responsive behaviour.
+- On narrow screens, ensure both remain usable without overflow.
+- Preserve all existing search and filter functionality.
+
+---
+
+# 6. ORDERS PAGE REDESIGN
+
+The Orders interface must follow the same minimal design language as the Home page.
+
+## 6.1 Customer dropdown
+
+Current problem:
+
+The selected customer dropdown contains excessive information.
+
+Required display:
+
+Show the customer's name only wherever practical.
+
+Example:
+
+`Rahul`
+
+Do not display long identification strings, codes, locations and other secondary details in the compact selected-customer display.
+
+If additional information is required for disambiguation, it may remain available in the expanded customer selection list.
+
+Preserve the original customer-selection data and behaviour.
+
+## 6.2 Sheet selection
+
+Current problem:
+
+The existing sheet section is too large and contains unnecessary descriptive text.
+
+Required design:
+
+- Compact sheet selector.
+- Small appropriate sheet icon.
+- Clear sheet name.
+- Minimal spacing.
+- No unnecessary explanatory paragraphs.
+- Maintain the existing selection behaviour.
+
+## 6.3 Product list
+
+Redesign product rows to match the Home page's clean list style.
+
+Requirements:
+
+- Compact product rows.
+- Consistent product names.
+- Readable product information.
+- Minimal unnecessary containers.
+- Subtle separators.
+- Consistent spacing.
+- No unnecessary card borders.
+
+Do not remove existing product-specific information needed for correct order entry.
+
+## 6.4 Quantity controls
+
+This is a particularly important redesign.
+
+Current problem:
+
+The plus/minus buttons and number field look visually disconnected and poorly aligned.
+
+Required design:
+
+Create one visually integrated quantity control containing:
+
+`[ − ] [ Editable quantity ] [ + ]`
+
+Requirements:
+
+- Minus button on the left.
+- Editable numeric input in the centre.
+- Plus button on the right.
+- All three elements must be aligned.
+- Use a compact, professional design.
+- The input must remain visually distinct from the two buttons.
+- The three elements should look like one unified control.
+- Proper touch targets.
+- Numeric keyboard on mobile.
+- Direct number entry must work.
+- Plus and minus must continue working.
+- Existing validation must remain unchanged.
+
+Do not replace the actual quantity input with a decorative number display.
+
+Do not change quantity calculations or saving logic.
+
+## 6.5 Order summary
+
+Current problem:
+
+The summary section is too crowded.
+
+Required structure:
+
+Display only the three primary summary values prominently:
+
+1. Total Price
+2. Total Crate
+3. Total Quantity
+
+Arrange them in a compact, aligned summary section.
+
+Use simple separators rather than multiple oversized cards.
+
+Preserve all existing calculation sources and values.
+
+Do not introduce new calculations.
+
+## 6.6 Baki/payment input
+
+Keep the existing payment/Baki input.
+
+Redesign it to be:
+- Compact.
+- Easy to understand.
+- Clearly labelled.
+- Properly aligned.
+- Mobile friendly.
+
+Preserve the exact existing input behaviour, validation and financial logic.
+
+## 6.7 Action buttons
+
+The existing three actions must remain:
+
+- Save
+- Download PDF
+- Share
+
+Redesign them with consistent button styling.
+
+Requirements:
+
+- Professional appearance.
+- Consistent heights.
+- Proper icon alignment.
+- Clear labels.
+- Responsive widths.
+- Suitable primary/secondary visual hierarchy.
+- No unnecessary decorative colours.
+
+Preserve each original event handler and action.
+
+---
+
+# 7. JAMA / BAKI PAGE REDESIGN
+
+Redesign the Jama/Baki interface using the same minimal design system.
+
+## 7.1 Top action controls
+
+There are currently three action buttons at the top.
+
+Required changes:
+
+- Make all three compact.
+- Use consistent icon and label styling.
+- Improve alignment.
+- Reduce unnecessary visual weight.
+- Make the group look professional.
+- Match the visual treatment of the Home dashboard controls.
+
+Important:
+
+Only redesign their appearance.
+
+Do not change their functionality, order, labels or existing business meaning unless a purely visual adjustment is required.
+
+## 7.2 Customer list
+
+Redesign the customer list.
+
+Requirements:
+
+- Compact customer rows.
+- Minimal containers.
+- Consistent alignment.
+- Thin separators.
+- Clear customer names.
+- Better information hierarchy.
+- Reduced unnecessary secondary text.
+- Compact action buttons.
+
+The three existing customer-related buttons must remain available and fully functional.
+
+Do not remove customer information or collection actions that users need.
+
+Preserve all existing Jama/Baki and collection workflows.
+
+---
+
+# 8. REPORTS PAGE REDESIGN
+
+The Reports screen requires a complete visual cleanup while preserving its existing reporting functionality.
+
+## 8.1 Filter section
+
+Current problem:
+
+The report filters contain many elements and look visually crowded.
+
+Required changes:
+
+- Reorganize the filter section.
+- Reduce unnecessary vertical spacing.
+- Use compact inputs.
+- Align date fields.
+- Arrange customer and sheet filters logically.
+- Maintain readable labels.
+- Use consistent dropdown styles.
+- Ensure mobile responsiveness.
+
+All existing filter options must remain.
+
+Do not remove filters simply because they make the interface complex.
+
+## 8.2 Three summary values
+
+The existing three summary boxes must become compact information elements.
+
+Requirements:
+
+- Smaller visual footprint.
+- Clear labels.
+- Important numbers visible.
+- Less unnecessary colour.
+- Consistent alignment.
+- Simple separators.
+- No unnecessary nested cards.
+
+Preserve existing values and calculations.
+
+## 8.3 Daily report live preview
+
+Redesign the live preview section.
+
+Requirements:
+
+- Clean section heading.
+- Compact preview layout.
+- Clear hierarchy.
+- Readable report content.
+- Appropriate spacing.
+- Minimal borders and shadows.
+- Responsive presentation.
+
+Preserve existing preview data and update behaviour.
+
+Do not create a static replacement.
+
+## 8.4 Daily Profit section
+
+Make this section smaller and more professional.
+
+Requirements:
+
+- Clear title.
+- Compact presentation.
+- Important values highlighted.
+- Less unnecessary text.
+- Minimal visual containers.
+- Consistent typography.
+
+Preserve existing profit calculations and data sources exactly.
+
+## 8.5 Additional five summary boxes
+
+There is another section containing five separate summary boxes.
+
+Redesign them into compact information elements.
+
+Requirements:
+
+- Remove oversized box styling.
+- Reduce unnecessary colour.
+- Remove unnecessary small descriptive text only when it is redundant.
+- Keep all important labels and values.
+- Use consistent alignment.
+- Use simple dividers where appropriate.
+- Avoid excessive bold typography.
+
+Do not remove any of the five metrics or their data.
+
+---
+
+# 9. PROFILE PAGE — COMPLETE REDESIGN
+
+The current Profile control opens a popup window.
+
+Replace this presentation with a proper full Profile screen.
+
+The desired usability inspiration is WhatsApp's clean account/profile and settings organisation.
+
+However:
+
+**Do not copy WhatsApp's colours, branding or identity.**
+
+Use Amrit Milk's own Arctic Navy, Obsidian Blue, white/off-white and neutral grey palette.
+
+## 9.1 Profile screen layout
+
+Create a proper full-page experience with:
+
+- Back button.
+- Clear Profile title.
+- Account information section.
+- Profile avatar.
+- Actual account name.
+- Existing account role/details.
+- Proper spacing and alignment.
+
+Use real existing account information.
+
+Do not create fake profile data.
+
+## 9.2 Management options
+
+Provide clear access to:
+
+- Customers.
+- Products.
+
+These should appear as simple professional navigation rows with:
+
+- Consistent outline icon.
+- Clear label.
+- Right-side navigation indicator.
+- Comfortable spacing.
+- Subtle divider.
+
+## 9.3 Settings and preferences
+
+Include existing options where applicable:
+
+- Language.
+- Application settings.
+- Backup.
+- Synchronization.
+- Existing account preferences.
+- Other existing settings.
+
+Do not invent new settings.
+
+Do not replace existing settings functionality with decorative controls.
+
+## 9.4 Application information
+
+Retain existing:
+
+- About Amrit Milk.
+- Version information.
+- Other existing application information.
+
+## 9.5 Logout
+
+Place logout separately near the bottom.
+
+Requirements:
+
+- Clear logout label.
+- Appropriate icon.
+- Restrained destructive styling.
+- Preserve the existing logout action.
+- Preserve existing confirmation behaviour.
+
+## 9.6 Profile visual direction
+
+The profile page should feel like a professionally designed mobile application.
+
+Use:
+- Clean horizontal rows.
+- Properly grouped sections.
+- Simple icons.
+- Subtle dividers.
+- Consistent typography.
+- Spacious but efficient layout.
+- Amrit Milk branding.
+
+Avoid:
+- Floating popup styling.
+- Excessive cards.
+- Heavy borders.
+- Random colours.
+- Unnecessary shadows.
+- Oversized menu elements.
+
+## 9.7 Role-based profile behaviour
+
+Show only options that are already permitted for the authenticated user's role.
+
+Do not weaken or modify any permissions.
+
+The Profile redesign must not introduce new financial access for administrators.
+
+---
+
+# 10. RESPONSIVE DESIGN
+
+Every redesigned screen must work across:
+
+- Small Android mobile screens.
+- Standard Android mobile screens.
+- Large mobile screens.
+- Tablets.
+- Desktop browsers.
+
+## Mobile requirements
+
+- Proper single-column layouts.
+- Four-item bottom navigation.
+- No horizontal overflow.
+- Correct touch target sizes.
+- Readable Gujarati labels.
+- Proper keyboard handling.
+- No content hidden behind navigation.
+- Compact but usable forms and controls.
+
+## Tablet requirements
+
+- Efficient use of available width.
+- Properly aligned content.
+- Avoid unnecessarily stretched inputs.
+- Appropriate list layouts.
+
+## Desktop requirements
+
+- Professional desktop presentation.
+- Proper maximum content widths.
+- Avoid simply stretching mobile layouts.
+- Maintain readable forms and lists.
+- Consistent alignment and navigation.
+
+Do not break the existing Android WebView.
+
+---
+
+# 11. GUJARATI LANGUAGE PRESERVATION
+
+Existing Gujarati language support must remain intact.
+
+Requirements:
+
+- Preserve existing translations.
+- Preserve language selection behaviour.
+- Maintain readable Gujarati typography.
+- Prevent clipped characters.
+- Prevent overlapping matras and conjuncts.
+- Allow longer Gujarati labels to wrap.
+- Maintain correct alignment.
+- Ensure buttons accommodate Gujarati text.
+- Check Gujarati screens on actual mobile-sized viewports.
+
+Do not automatically translate customer names, product names or business data.
+
+---
+
+# 12. TECHNICAL IMPLEMENTATION APPROACH
+
+Use the following implementation order.
+
+### Stage 1: Audit
+
+Inspect the complete project and create a feature inventory.
+
+### Stage 2: Shared design system
+
+Create central styling tokens and consistent reusable components.
+
+### Stage 3: Navigation
+
+Implement the four-item bottom navigation and dedicated Profile screen while preserving all existing destinations.
+
+### Stage 4: Main screens
+
+Redesign:
+
+- Home.
+- Orders.
+- Jama/Baki.
+- Reports.
+- Profile.
+
+### Stage 5: Supporting screens
+
+Apply the same design system to Customers, Products, Settings, Tempo Sheet, forms, dialogs and other existing screens.
+
+### Stage 6: Responsive review
+
+Test mobile, tablet and desktop layouts.
+
+### Stage 7: Regression testing
+
+Verify that existing functionality still works.
+
+Do not introduce unnecessary backend modifications between stages.
+
+---
+
+# 13. TESTING REQUIREMENTS
+
+The visual redesign is not complete until existing workflows have been checked.
+
+## Navigation
+
+- Four bottom navigation items only.
+- All four destinations work.
+- Profile opens correctly.
+- Customers remain accessible.
+- Products remain accessible.
+- Settings remain accessible.
+- Existing account options remain accessible.
+- Logout works.
+- Back navigation works.
+
+## Home
+
+- Dashboard values load correctly.
+- Customer list works.
+- Tempo Sheet opens correctly.
+- Search works.
+- Filter works.
+
+## Orders
+
+- Customer selection works.
+- Sheet selection works.
+- Product selection works.
+- Plus button works.
+- Minus button works.
+- Manual numeric entry works.
+- Total price remains correct.
+- Total crate remains correct.
+- Total quantity remains correct.
+- Payment/Baki input works.
+- Save works.
+- Download PDF works.
+- Share works.
+
+## Jama/Baki
+
+- Existing three top actions work.
+- Customer list works.
+- Existing customer actions work.
+- Payment recording works.
+- Existing financial history remains correct.
+
+## Reports
+
+- Date filters work.
+- Customer filters work.
+- Sheet filters work.
+- Existing report types work.
+- Live preview updates correctly.
+- Daily Profit values remain correct.
+- All five summary metrics remain present and correct.
+
+## Profile
+
+- Actual profile data loads.
+- Customers open.
+- Products open.
+- Settings open.
+- Language settings work.
+- Backup/sync actions work.
+- About information opens.
+- Logout works.
+- Role restrictions remain intact.
+
+## Cross-application
+
+- Login works.
+- Authentication persists.
+- Offline functionality works.
+- Synchronization works.
+- Existing records remain accessible.
+- No financial calculations have changed.
+- No cross-distributor data leaks.
+- No unauthorized admin financial access.
+- No broken buttons.
+- No console errors introduced by the redesign.
+- No missing assets.
+- No mobile overflow.
+- Gujarati text renders correctly.
+
+Execute existing relevant tests where available.
+
+Do not claim success without actual test evidence.
+
+---
+
+# 14. BACKUPS AND PRODUCTION SAFETY
+
+Before making changes:
+
+- Identify current backups.
+- Create timestamped backups of files being modified.
+- Preserve the existing APK.
+- Preserve Firebase configuration.
+- Preserve Firestore rules.
+- Preserve historical source files.
+
+After changes:
+
+- Validate frontend files.
+- Run available regression tests.
+- Build the Android application using its existing configuration.
+- Verify relevant web and Android asset consistency.
+- Record final build information.
+- Preserve the previous working APK.
+
+Do not:
+
+- Deploy Firebase rules.
+- Change production Firestore data.
+- Deploy backend changes.
+- Modify production security configuration.
+- Release or distribute the new APK.
+
+Production deployment requires separate explicit approval.
+
+---
+
+# 15. FINAL DELIVERY REPORT
+
+Provide a detailed report containing:
+
+1. Existing architecture inspected.
+2. Screens identified.
+3. Screens redesigned.
+4. Shared design system implemented.
+5. Navigation changes.
+6. Profile redesign.
+7. Responsive design changes.
+8. Gujarati verification.
+9. Files modified.
+10. Backups created.
+11. Automated tests actually executed.
+12. Manual tests actually executed.
+13. Android build result.
+14. Remaining issues.
+15. Any functionality that could not be verified.
+
+Explicitly confirm whether existing backend logic, database structures, APIs, authentication, Firestore rules and financial calculations were left untouched.
+
+If any of these were modified, clearly identify why and request approval rather than silently proceeding.
+
+Do not claim that a complete test was performed when it was not.
+
+---
+
+# FINAL ACCEPTANCE CRITERIA
+
+The redesign will be accepted only when:
+
+- Every existing screen has a consistent professional visual appearance.
+- The approved colour palette is applied throughout.
+- Typography is cleaner and less bold.
+- Unnecessary containers and shadows are removed.
+- Home, Orders, Jama/Baki and Reports match the approved minimal direction.
+- The Profile popup has become a proper Profile page.
+- Customers, Products and Settings remain accessible.
+- Bottom navigation contains exactly four items.
+- The application remains responsive.
+- Gujarati language support works.
+- All existing features and actions continue to work.
+- Financial calculations remain unchanged.
+- Security and distributor isolation remain unchanged.
+- Existing offline and synchronization behaviour remains intact.
+
+**The objective is to make Amrit Milk look like a premium, professionally designed application without changing the way the business operates.**
+
+Prioritize visual quality, consistency, usability and functionality preservation.
+
+Inspect carefully. Modify only what is necessary. Test honestly. Do not deploy without approval.
+</USER_REQUEST>
+<ADDITIONAL_METADATA>
+The current local time is: 2026-11-21T10:23:13+05:30.
+
+The user's current state is as follows:
+Other open documents:
+- e:\Amrit\Amrit\frontend\public\app.js (LANGUAGE_UNSPECIFIED)
+- e:\Amrit\Amrit\security-correction\test_product_customer_sequence.js (LANGUAGE_UNSPECIFIED)
+- e:\Amrit\Amrit\docs\AMRIT_PRODUCT_CUSTOMER_SEQUENCE_IMPLEMENTATION_REPORT.md (LANGUAGE_UNSPECIFIED)
+</ADDITIONAL_METADATA>

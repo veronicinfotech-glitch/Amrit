@@ -1,0 +1,756 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    /* =========================================================================
+       AMRIT MILK — STRICT DISTRIBUTOR FINANCIAL ISOLATION RULES
+       Target: Firebase Spark Free Tier ($0/month)
+       Architecture: Multi-Tenant Declarative Isolation with Zero Cloud Functions
+       
+       Financial Accounting Invariant:
+       current_balance = (total_baki - total_jama) + opening_balance
+       ========================================================================= */
+
+    // Helper: Check if request is authenticated
+    function isAuthenticated() {
+      return request.auth != null && request.auth.uid != null;
+    }
+
+    // Helper: Retrieve authenticated user profile from /users/{uid}
+    // Helper: Safely retrieve active user data if user document exists
+    function getUserData() {
+      let userDoc = /databases/$(database)/documents/users/$(request.auth.uid);
+      return exists(userDoc) ? get(userDoc).data : {};
+    }
+
+    // Helper: Verify caller is an active distributor assigned to distributorId
+    function isDistributor(distributorId) {
+      let u = getUserData();
+      return isAuthenticated() &&
+             u.role == 'distributor' &&
+             u.status == 'active' &&
+             (u.distributor_id == distributorId || (distributorId == ('TEN-' + request.auth.uid) && u.distributor_id == ('TEN-' + request.auth.uid)));
+    }
+
+    // Helper: Verify caller is an active or newly provisioning distributor assigned to distributorId
+    function isProvisioningDistributor(distributorId) {
+      let u = getUserData();
+      return isAuthenticated() && (
+        distributorId == ('TEN-' + request.auth.uid) ||
+        (u.role == 'distributor' &&
+         (u.status == 'active' || u.status == 'provisioning') &&
+         u.distributor_id == distributorId)
+      );
+    }
+
+    // Helper: Verify caller is the genuine Veronic platform master administrator
+    // Master administrator authorization uses the verified production Firebase Auth UID ONLY.
+    // Placeholder UIDs, email matching, and Firestore profile roles do not grant master privileges.
+    function isVeronicAdmin() {
+      return isAuthenticated() && request.auth.uid == 'oyXekYilVBeLS9dsLmNrXzqTIC12';
+    }
+
+    // Helper: Verify caller is an active operational admin (non-financial scope only)
+    // Missing or inactive user profiles cannot gain access.
+    function isAdmin() {
+      let u = getUserData();
+      return isAuthenticated() && (
+        isVeronicAdmin() ||
+        (u.role in ['admin', 'veronic_admin'] && u.status == 'active')
+      );
+    }
+
+    // Helper: Ensure specified fields are not modified during update
+    function areImmutableFieldsUnchanged(fields) {
+      return !request.resource.data.diff(resource.data).affectedKeys().hasAny(fields);
+    }
+
+    // =========================================================================
+    // DECOMMISSIONED LEGACY LICENSING & SUBSCRIPTION COLLECTIONS
+    // Strictly forbidden for all users (distributors, admins, unauthenticated).
+    // The private Veronic architecture manages accounts directly in /users/{uid}.
+    // =========================================================================
+    match /activation_codes/{document=**} {
+      allow read, write: if false;
+    }
+
+    match /validation_codes/{document=**} {
+      allow read, write: if false;
+    }
+
+    match /subscriptions/{document=**} {
+      allow read, write: if false;
+    }
+
+    // admin_audit_logs: Platform administrator action logs (append-only)
+    match /admin_audit_logs/{logId} {
+      allow read: if isVeronicAdmin();
+      allow create: if isVeronicAdmin() &&
+                       request.resource.data.admin_uid == request.auth.uid &&
+                       request.resource.data.keys().hasAll(['action', 'admin_uid', 'timestamp']);
+      allow update, delete: if false;
+    }
+
+    // users: User profiles & role-to-distributor mapping (Private Architecture & Public Self-Registration)
+    match /users/{userId} {
+      allow read: if isAuthenticated() && (request.auth.uid == userId || isVeronicAdmin());
+
+      // CREATE: Strictly Veronic platform admin provisioning OR Public Self-Registration
+      allow create: if (
+        // Branch A: Veronic Admin provisions distributor or admin profile
+        (isVeronicAdmin() &&
+         request.resource.data.role in ['distributor', 'admin', 'veronic_admin'] &&
+         (request.resource.data.role != 'distributor' || 
+          request.resource.data.distributor_id.matches('^DIST-(0[1-9]|1[0-2]|[1-9][0-9])$') ||
+          request.resource.data.distributor_id.matches('^TEN-[A-Za-z0-9_-]+$')) &&
+         request.resource.data.keys().hasAll(['role', 'distributor_id', 'status', 'created_at']))
+        ||
+        // Branch B: Public Self-Registration (Authenticated user creating their OWN distributor profile)
+        // Public registration MUST initialize strictly with status: 'provisioning' (cannot create already active account)
+        (isAuthenticated() && request.auth.uid == userId &&
+         request.resource.data.role == 'distributor' &&
+         request.resource.data.uid == userId &&
+         request.resource.data.distributor_id == ('TEN-' + request.auth.uid) &&
+         request.resource.data.status == 'provisioning' &&
+         request.resource.data.keys().hasAll(['role', 'distributor_id', 'status', 'created_at', 'full_name', 'email']))
+      );
+
+      // UPDATE: Veronic Admin can update any other user's profile.
+      // Zero Self-Assignment: Any user updating their OWN profile CANNOT change role, distributor_id, or uid.
+      // Controlled Transition: User can transition status from 'provisioning' to 'active' ONLY when provisioning_status is 'completed'
+      allow update: if (
+        (isVeronicAdmin() && request.auth.uid != userId) ||
+        (isAuthenticated() && request.auth.uid == userId &&
+         areImmutableFieldsUnchanged(['role', 'distributor_id', 'uid']) &&
+         (
+           // Standard Profile Update: status remains unchanged
+           areImmutableFieldsUnchanged(['status']) ||
+           // Provisioning Completion Transition: provisioning -> active
+           // Requires verified completion status AND distributed customer and product existence/ownership checkpoints
+           (resource.data.status == 'provisioning' &&
+             request.resource.data.status == 'active' &&
+             request.resource.data.provisioning_status == 'completed' &&
+             // Distributed customer existence and ownership checkpoints (5 checkpoints across roster)
+             exists(/databases/$(database)/documents/distributor_customers/$(resource.data.distributor_id + '_1')) &&
+             exists(/databases/$(database)/documents/distributor_customers/$(resource.data.distributor_id + '_8')) &&
+             exists(/databases/$(database)/documents/distributor_customers/$(resource.data.distributor_id + '_15')) &&
+             exists(/databases/$(database)/documents/distributor_customers/$(resource.data.distributor_id + '_22')) &&
+             exists(/databases/$(database)/documents/distributor_customers/$(resource.data.distributor_id + '_29')) &&
+             // Distributed product existence and ownership checkpoints (4 checkpoints across catalog)
+             exists(/databases/$(database)/documents/distributor_products/$(resource.data.distributor_id + '_1')) &&
+             exists(/databases/$(database)/documents/distributor_products/$(resource.data.distributor_id + '_10')) &&
+             exists(/databases/$(database)/documents/distributor_products/$(resource.data.distributor_id + '_20')) &&
+             exists(/databases/$(database)/documents/distributor_products/$(resource.data.distributor_id + '_30')))
+         ))
+      );
+
+      allow delete: if false;
+
+      // Nested reports subcollection
+      match /reports/{reportId} {
+        allow read, write: if isAuthenticated() && (request.auth.uid == userId);
+      }
+    }
+
+    // distributors: Operational distributor directory (non-financial)
+    match /distributors/{distributorId} {
+      allow read: if isAuthenticated();
+      allow create, update: if isAdmin();
+      allow delete: if false;
+    }
+
+    // distributor_meta: Non-financial distributor operational metadata
+    match /distributor_meta/{distributorId} {
+      allow read: if isDistributor(distributorId) || isAdmin();
+      allow create, update: if isAdmin();
+      allow delete: if false;
+    }
+
+    // distributor_customers: Per-distributor customer roster & balance checkpoint
+    match /distributor_customers/{assignmentId} {
+      // READ: Strictly owning active or provisioning distributor. Admin flatly DENIED.
+      allow read: if isAuthenticated() && (
+        (resource != null && isProvisioningDistributor(resource.data.distributor_id)) ||
+        (resource == null && getUserData().get('distributor_id', null) is string && isProvisioningDistributor(getUserData().distributor_id) && (assignmentId.matches('^' + getUserData().distributor_id + '_.*') || assignmentId == getUserData().distributor_id))
+      );
+
+      // CREATE: Active or provisioning distributor initializes customer record OR Veronic Admin provisions default customer
+      allow create: if (
+        (isVeronicAdmin() && 
+         (assignmentId == (request.resource.data.distributor_id + '_' + request.resource.data.customer_id) ||
+          assignmentId == (request.resource.data.distributor_id + '_' + string(request.resource.data.customer_id))) &&
+         request.resource.data.distributor_id is string) ||
+        (isProvisioningDistributor(request.resource.data.distributor_id) &&
+         (assignmentId == (request.resource.data.distributor_id + '_' + request.resource.data.customer_id) ||
+          assignmentId == (request.resource.data.distributor_id + '_' + string(request.resource.data.customer_id))) &&
+         request.resource.data.opening_balance >= -50000 &&
+         request.resource.data.opening_balance <= 100000 &&
+         request.resource.data.current_balance is number &&
+         request.resource.data.total_baki is number &&
+         request.resource.data.total_jama is number &&
+         request.resource.data.current_balance == (request.resource.data.total_baki - request.resource.data.total_jama) + request.resource.data.opening_balance &&
+         (
+           // Case 1: Zero opening balance -> clean start
+           (request.resource.data.opening_balance == 0 &&
+            request.resource.data.total_baki == 0 &&
+            request.resource.data.total_jama == 0 &&
+            request.resource.data.current_balance == 0) ||
+           // Case 2: Non-zero opening balance -> MUST have matching initial opening ledger document in same tx
+           (request.resource.data.opening_balance != 0 &&
+            request.resource.data.last_ledger_id == ('LED_OPEN_' + assignmentId) &&
+            !exists(/databases/$(database)/documents/customer_ledger/$('LED_OPEN_' + assignmentId)) &&
+            existsAfter(/databases/$(database)/documents/customer_ledger/$('LED_OPEN_' + assignmentId)) &&
+            validateOpeningLedger(request.resource.data, assignmentId))
+         ))
+      );
+
+      // UPDATE: Checkpoint updates verified against single-use cryptographic lock, OR strictly non-financial profile update
+      allow update: if (isDistributor(resource.data.distributor_id) || isProvisioningDistributor(resource.data.distributor_id)) &&
+                    request.resource.data.distributor_id == resource.data.distributor_id &&
+                    (request.resource.data.customer_id == resource.data.customer_id || string(request.resource.data.customer_id) == string(resource.data.customer_id)) &&
+                    request.resource.data.opening_balance == resource.data.opening_balance &&
+                    request.resource.data.current_balance == (request.resource.data.total_baki - request.resource.data.total_jama) + request.resource.data.opening_balance &&
+                    (
+                      // Branch A: Non-financial profile update (strict field allowlist)
+                      (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name', 'phone', 'route', 'address', 'shift', 'updated_at', 'status', 'customer_name', 'mobile', 'village', 'selected_products', 'show_in_home', 'is_private', 'bank_name', 'default_milk_type', 'customer_code', 'is_default_seed']) &&
+                       request.resource.data.total_baki == resource.data.total_baki && 
+                       request.resource.data.total_jama == resource.data.total_jama &&
+                       request.resource.data.current_balance == resource.data.current_balance &&
+                       request.resource.data.get('last_ledger_id', null) == resource.data.get('last_ledger_id', null)) ||
+                      // Branch B: Financial transaction checkpoint update (Active distributor only)
+                      (
+                        isDistributor(resource.data.distributor_id) &&
+                        request.resource.data.total_baki >= resource.data.total_baki &&
+                        request.resource.data.total_jama >= resource.data.total_jama &&
+                        'last_ledger_id' in request.resource.data &&
+                        request.resource.data.get('last_ledger_id', null) != resource.data.get('last_ledger_id', null) &&
+                        validateCustomerFinancialUpdate(request.resource.data.last_ledger_id, resource.data, request.resource.data)
+                      ) ||
+                      // Branch C: Idempotent provisioning re-seed (clean zero-balance re-seeding)
+                      (
+                        isProvisioningDistributor(resource.data.distributor_id) &&
+                        resource.data.opening_balance == 0 &&
+                        request.resource.data.opening_balance == 0 &&
+                        request.resource.data.total_baki == 0 &&
+                        request.resource.data.total_jama == 0 &&
+                        request.resource.data.current_balance == 0
+                      )
+                    ) &&
+                    areImmutableFieldsUnchanged(['distributor_id', 'customer_id', 'customer_code', 'opening_balance']);
+
+      // Hard deletion is forbidden (Soft-delete status = 'inactive' only)
+      allow delete: if false;
+    }
+
+    function validateOpeningLedger(custData, assignmentId) {
+      let ledgerDoc = getAfter(/databases/$(database)/documents/customer_ledger/$('LED_OPEN_' + assignmentId)).data;
+      return ledgerDoc.distributor_id == custData.distributor_id &&
+             ledgerDoc.customer_id == custData.customer_id &&
+             custData.last_ledger_id == ('LED_OPEN_' + assignmentId) &&
+             (custData.opening_balance > 0 ? (
+                ledgerDoc.type == 'baki' &&
+                ledgerDoc.amount == custData.opening_balance &&
+                custData.total_baki == 0 &&
+                custData.total_jama == 0 &&
+                custData.current_balance == custData.opening_balance
+             ) : (
+                ledgerDoc.type == 'jama' &&
+                ledgerDoc.amount == -custData.opening_balance &&
+                custData.total_baki == 0 &&
+                custData.total_jama == 0 &&
+                custData.current_balance == custData.opening_balance
+             ));
+    }
+
+    function validateCustomerFinancialUpdate(ledgerId, custBefore, custAfter) {
+      let bakiDelta = custAfter.total_baki - custBefore.total_baki;
+      let jamaDelta = custAfter.total_jama - custBefore.total_jama;
+
+      return (
+        // Case 1: Pure Baki (Credit order with 0 paid)
+        (bakiDelta > 0 && jamaDelta == 0 &&
+         ledgerId.matches('^LED_B_.*') &&
+         validateSingleLedgerDoc(ledgerId, custBefore, 'baki', bakiDelta)) ||
+
+        // Case 2: Pure Jama (Standalone payment collection or Order reversal)
+        (jamaDelta > 0 && bakiDelta == 0 &&
+         ledgerId.matches('^(LED_PAY_|LED_REV_).*') &&
+         validateSingleLedgerDoc(ledgerId, custBefore, 'jama', jamaDelta)) ||
+
+        // Case 3: Combined Baki + Jama (Order with immediate cash payment / down-payment)
+        (bakiDelta > 0 && jamaDelta > 0 &&
+         ledgerId.matches('^LED_J_.*') &&
+         validateCombinedOrderTransaction(ledgerId, custBefore, bakiDelta, jamaDelta))
+      );
+    }
+
+    function validateSingleLedgerDoc(ledgerId, custBefore, expectedType, expectedAmount) {
+      let ledgerPath = /databases/$(database)/documents/customer_ledger/$(ledgerId);
+      return !exists(ledgerPath) &&
+             existsAfter(ledgerPath) &&
+             getAfter(ledgerPath).data.distributor_id == custBefore.distributor_id &&
+             getAfter(ledgerPath).data.customer_id == custBefore.customer_id &&
+             getAfter(ledgerPath).data.type == expectedType &&
+             getAfter(ledgerPath).data.amount == expectedAmount;
+    }
+
+    function validateCombinedOrderTransaction(ledgerJId, custBefore, bakiDelta, jamaDelta) {
+      let orderId = ledgerJId.replace('LED_J_', '');
+      let orderRef = /databases/$(database)/documents/orders/$(orderId);
+      let payRef = /databases/$(database)/documents/payments/$('PAY_ORD_' + orderId);
+      let bakiLedgerRef = /databases/$(database)/documents/customer_ledger/$('LED_B_' + orderId);
+      let jamaLedgerRef = /databases/$(database)/documents/customer_ledger/$(ledgerJId);
+
+      return existsAfter(orderRef) &&
+             existsAfter(payRef) &&
+             existsAfter(bakiLedgerRef) &&
+             existsAfter(jamaLedgerRef) &&
+             !exists(bakiLedgerRef) &&
+             !exists(jamaLedgerRef) &&
+             getAfter(orderRef).data.distributor_id == custBefore.distributor_id &&
+             getAfter(orderRef).data.customer_id == custBefore.customer_id &&
+             getAfter(orderRef).data.total_amount == bakiDelta &&
+             getAfter(orderRef).data.paid_amount == jamaDelta &&
+             getAfter(orderRef).data.remaining_balance == bakiDelta - jamaDelta &&
+             getAfter(payRef).data.amount == jamaDelta &&
+             getAfter(bakiLedgerRef).data.amount == bakiDelta &&
+             getAfter(bakiLedgerRef).data.type == 'baki' &&
+             getAfter(jamaLedgerRef).data.amount == jamaDelta &&
+             getAfter(jamaLedgerRef).data.type == 'jama';
+    }
+
+    // orders: Shift delivery orders, billing snapshots, and reversals
+    match /orders/{orderId} {
+      // READ: Strictly owning active distributor. Admin DENIED.
+      allow read: if isDistributor(resource.data.distributor_id);
+
+      // CREATE: Immutable creation bound to distributor ID with zero-orphan invariants
+      allow create: if isDistributor(request.resource.data.distributor_id) &&
+                    request.resource.data.customer_id is string &&
+                    request.resource.data.customer_id != '' &&
+                    request.resource.data.total_amount >= 0 &&
+                    (exists(/databases/$(database)/documents/distributor_customers/$(request.resource.data.distributor_id + '_' + request.resource.data.customer_id)) ||
+                     existsAfter(/databases/$(database)/documents/distributor_customers/$(request.resource.data.distributor_id + '_' + request.resource.data.customer_id))) &&
+                    (
+                      // Standard Sales Order
+                      (!('is_reversal' in request.resource.data) || request.resource.data.is_reversal != true ? (
+                        request.resource.data.grand_total == request.resource.data.total_amount &&
+                        request.resource.data.items is list &&
+                        validateOrderItemsArithmetic(request.resource.data) &&
+                        request.resource.data.remaining_balance == request.resource.data.total_amount - request.resource.data.paid_amount &&
+                        request.resource.data.paid_amount >= 0 &&
+                        request.resource.data.paid_amount <= request.resource.data.total_amount &&
+                        existsAfter(/databases/$(database)/documents/customer_ledger/$('LED_B_' + orderId)) &&
+                        getAfter(/databases/$(database)/documents/customer_ledger/$('LED_B_' + orderId)).data.amount == request.resource.data.total_amount &&
+                        getAfter(/databases/$(database)/documents/customer_ledger/$('LED_B_' + orderId)).data.distributor_id == request.resource.data.distributor_id &&
+                        getAfter(/databases/$(database)/documents/customer_ledger/$('LED_B_' + orderId)).data.customer_id == request.resource.data.customer_id &&
+                        getAfter(/databases/$(database)/documents/customer_ledger/$('LED_B_' + orderId)).data.type == 'baki'
+                      ) : (
+                        // Controlled Order Reversal / Cancellation
+                        validateOrderReversal(
+                          get(/databases/$(database)/documents/orders/$(request.resource.data.reference_order_id)).data,
+                          request.resource.data,
+                          orderId
+                        )
+                      ))
+                    );
+
+      // Orders are strictly append-only. Modification and deletion are forbidden.
+      allow update, delete: if false;
+    }
+
+    function validateOrderItemsArithmetic(orderData) {
+      let items = orderData.items;
+      return items.size() > 0 &&
+             items[0].qty is number && items[0].qty > 0 &&
+             items[0].rate is number && items[0].rate >= 0 &&
+             items[0].amount is number && items[0].amount >= 0 &&
+             (items.size() == 1 ? (
+               items[0].amount == items[0].qty * items[0].rate &&
+               orderData.total_amount == items[0].amount
+             ) : (
+               items.size() == 2 ? (
+                 items[1].qty is number && items[1].qty > 0 &&
+                 items[1].rate is number && items[1].rate >= 0 &&
+                 items[1].amount is number && items[1].amount >= 0 &&
+                 items[0].amount == items[0].qty * items[0].rate &&
+                 items[1].amount == items[1].qty * items[1].rate &&
+                 orderData.total_amount == items[0].amount + items[1].amount
+               ) : (
+                 orderData.total_amount >= items[0].amount
+               )
+             ));
+    }
+
+    function validateOrderReversal(origOrder, reversalOrder, reversalOrderId) {
+      let origOrderId = reversalOrder.reference_order_id;
+      let reversalTrackerPath = /databases/$(database)/documents/order_reversals/$(origOrderId);
+      
+      let baseValid = exists(/databases/$(database)/documents/orders/$(origOrderId)) &&
+                      (!('is_reversal' in origOrder) || origOrder.is_reversal != true) &&
+                      origOrder.distributor_id == reversalOrder.distributor_id &&
+                      origOrder.customer_id == reversalOrder.customer_id &&
+                      reversalOrder.total_amount > 0 &&
+                      reversalOrder.total_amount <= origOrder.grand_total &&
+                      existsAfter(/databases/$(database)/documents/customer_ledger/$('LED_REV_' + reversalOrderId)) &&
+                      getAfter(/databases/$(database)/documents/customer_ledger/$('LED_REV_' + reversalOrderId)).data.type == 'jama' &&
+                      getAfter(/databases/$(database)/documents/customer_ledger/$('LED_REV_' + reversalOrderId)).data.amount == reversalOrder.total_amount &&
+                      getAfter(/databases/$(database)/documents/customer_ledger/$('LED_REV_' + reversalOrderId)).data.distributor_id == reversalOrder.distributor_id &&
+                      getAfter(/databases/$(database)/documents/customer_ledger/$('LED_REV_' + reversalOrderId)).data.customer_id == reversalOrder.customer_id &&
+                      existsAfter(reversalTrackerPath);
+
+      let trackerValid = (
+        (!exists(reversalTrackerPath) &&
+         getAfter(reversalTrackerPath).data.total_reversed == reversalOrder.total_amount &&
+         getAfter(reversalTrackerPath).data.total_reversed <= origOrder.grand_total &&
+         getAfter(reversalTrackerPath).data.last_reversal_order_id == reversalOrderId) ||
+        (exists(reversalTrackerPath) &&
+         getAfter(reversalTrackerPath).data.total_reversed == get(reversalTrackerPath).data.total_reversed + reversalOrder.total_amount &&
+         getAfter(reversalTrackerPath).data.total_reversed <= origOrder.grand_total &&
+         getAfter(reversalTrackerPath).data.last_reversal_order_id == reversalOrderId)
+      );
+
+      return baseValid && trackerValid;
+    }
+
+    // order_reversals: Tracks cumulative reversed amount per order to prevent multiple reversals exceeding grand total
+    // STRICTLY DISALLOWS STANDALONE WRITES: Must be accompanied by a valid reversal order
+    match /order_reversals/{orderId} {
+      allow read: if isDistributor(resource.data.distributor_id);
+      
+      // CREATE: Only permitted as part of an atomic reversal order creation
+      allow create: if isDistributor(request.resource.data.distributor_id) &&
+                    exists(/databases/$(database)/documents/orders/$(orderId)) &&
+                    request.resource.data.distributor_id == get(/databases/$(database)/documents/orders/$(orderId)).data.distributor_id &&
+                    request.resource.data.customer_id == get(/databases/$(database)/documents/orders/$(orderId)).data.customer_id &&
+                    request.resource.data.original_grand_total == get(/databases/$(database)/documents/orders/$(orderId)).data.grand_total &&
+                    request.resource.data.last_reversal_order_id is string &&
+                    !exists(/databases/$(database)/documents/orders/$(request.resource.data.last_reversal_order_id)) &&
+                    existsAfter(/databases/$(database)/documents/orders/$(request.resource.data.last_reversal_order_id)) &&
+                    getAfter(/databases/$(database)/documents/orders/$(request.resource.data.last_reversal_order_id)).data.is_reversal == true &&
+                    getAfter(/databases/$(database)/documents/orders/$(request.resource.data.last_reversal_order_id)).data.reference_order_id == orderId &&
+                    request.resource.data.total_reversed == getAfter(/databases/$(database)/documents/orders/$(request.resource.data.last_reversal_order_id)).data.total_amount &&
+                    request.resource.data.total_reversed <= get(/databases/$(database)/documents/orders/$(orderId)).data.grand_total;
+                    
+      // UPDATE: Only permitted when adding a valid subsequent partial reversal order
+      allow update: if isDistributor(resource.data.distributor_id) &&
+                    request.resource.data.distributor_id == resource.data.distributor_id &&
+                    request.resource.data.customer_id == resource.data.customer_id &&
+                    request.resource.data.original_grand_total == resource.data.original_grand_total &&
+                    request.resource.data.last_reversal_order_id is string &&
+                    request.resource.data.last_reversal_order_id != resource.data.last_reversal_order_id &&
+                    !exists(/databases/$(database)/documents/orders/$(request.resource.data.last_reversal_order_id)) &&
+                    existsAfter(/databases/$(database)/documents/orders/$(request.resource.data.last_reversal_order_id)) &&
+                    getAfter(/databases/$(database)/documents/orders/$(request.resource.data.last_reversal_order_id)).data.is_reversal == true &&
+                    getAfter(/databases/$(database)/documents/orders/$(request.resource.data.last_reversal_order_id)).data.reference_order_id == orderId &&
+                    request.resource.data.total_reversed == resource.data.total_reversed + getAfter(/databases/$(database)/documents/orders/$(request.resource.data.last_reversal_order_id)).data.total_amount &&
+                    request.resource.data.total_reversed <= resource.data.original_grand_total;
+                    
+      allow delete: if false;
+    }
+
+    // payments: Customer payment collection entries (Cash/UPI Hisab)
+    match /payments/{paymentId} {
+      // READ: Strictly owning active distributor. Admin DENIED.
+      allow read: if isDistributor(resource.data.distributor_id);
+
+      // CREATE: Must be positive collection amount (> 0) bound to distributor ID and linked to jama ledger
+      allow create: if isDistributor(request.resource.data.distributor_id) &&
+                    request.resource.data.customer_id is string &&
+                    request.resource.data.customer_id != '' &&
+                    request.resource.data.amount > 0 &&
+                    (exists(/databases/$(database)/documents/distributor_customers/$(request.resource.data.distributor_id + '_' + request.resource.data.customer_id)) ||
+                     existsAfter(/databases/$(database)/documents/distributor_customers/$(request.resource.data.distributor_id + '_' + request.resource.data.customer_id))) &&
+                    (
+                      // Standalone payment collection
+                      (existsAfter(/databases/$(database)/documents/customer_ledger/$('LED_PAY_' + paymentId)) &&
+                       getAfter(/databases/$(database)/documents/customer_ledger/$('LED_PAY_' + paymentId)).data.amount == request.resource.data.amount &&
+                       getAfter(/databases/$(database)/documents/customer_ledger/$('LED_PAY_' + paymentId)).data.distributor_id == request.resource.data.distributor_id &&
+                       getAfter(/databases/$(database)/documents/customer_ledger/$('LED_PAY_' + paymentId)).data.customer_id == request.resource.data.customer_id &&
+                       getAfter(/databases/$(database)/documents/customer_ledger/$('LED_PAY_' + paymentId)).data.type == 'jama') ||
+                      // Immediate cash order down-payment
+                      (paymentId.matches('^PAY_ORD_.*') &&
+                       existsAfter(/databases/$(database)/documents/customer_ledger/$('LED_J_' + paymentId.replace('PAY_ORD_', ''))) &&
+                       getAfter(/databases/$(database)/documents/customer_ledger/$('LED_J_' + paymentId.replace('PAY_ORD_', ''))).data.amount == request.resource.data.amount &&
+                       getAfter(/databases/$(database)/documents/customer_ledger/$('LED_J_' + paymentId.replace('PAY_ORD_', ''))).data.distributor_id == request.resource.data.distributor_id &&
+                       getAfter(/databases/$(database)/documents/customer_ledger/$('LED_J_' + paymentId.replace('PAY_ORD_', ''))).data.customer_id == request.resource.data.customer_id &&
+                       getAfter(/databases/$(database)/documents/customer_ledger/$('LED_J_' + paymentId.replace('PAY_ORD_', ''))).data.type == 'jama')
+                    );
+
+      // Receipts are strictly immutable
+      allow update, delete: if false;
+    }
+
+    // customer_ledger: Double-entry financial transaction ledger
+    match /customer_ledger/{ledgerId} {
+      // READ: Strictly owning active distributor. Admin DENIED.
+      allow read: if isDistributor(resource.data.distributor_id);
+
+      // CREATE: Strictly positive transaction amounts (> 0) bound to distributor ID and verified via getAfter()
+      allow create: if isDistributor(request.resource.data.distributor_id) &&
+                    request.resource.data.customer_id is string &&
+                    request.resource.data.customer_id != '' &&
+                    request.resource.data.amount > 0 &&
+                    request.resource.data.type in ['baki', 'jama'] &&
+                    validateCustomerCheckpointDelta(request.resource.data, ledgerId) &&
+                    validateLedgerSourceTransaction(ledgerId, request.resource.data);
+
+      // Financial ledgers are APPEND-ONLY. Modifications and deletions are strictly FORBIDDEN.
+      allow update, delete: if false;
+    }
+
+    function validateLedgerSourceTransaction(ledgerId, ledger) {
+      // Ledger must have a genuine in-flight source transaction
+      return (
+        // Source 1: Standard Order Baki (Gross sales)
+        (ledgerId.matches('^LED_B_.*') &&
+         existsAfter(/databases/$(database)/documents/orders/$(ledgerId.replace('LED_B_', ''))) &&
+         getAfter(/databases/$(database)/documents/orders/$(ledgerId.replace('LED_B_', ''))).data.distributor_id == ledger.distributor_id &&
+         getAfter(/databases/$(database)/documents/orders/$(ledgerId.replace('LED_B_', ''))).data.customer_id == ledger.customer_id &&
+         getAfter(/databases/$(database)/documents/orders/$(ledgerId.replace('LED_B_', ''))).data.total_amount == ledger.amount &&
+         ledger.type == 'baki') ||
+          
+        // Source 2: Payment Collection Jama
+        (ledgerId.matches('^LED_PAY_.*') &&
+         existsAfter(/databases/$(database)/documents/payments/$(ledgerId.replace('LED_PAY_', ''))) &&
+         getAfter(/databases/$(database)/documents/payments/$(ledgerId.replace('LED_PAY_', ''))).data.distributor_id == ledger.distributor_id &&
+         getAfter(/databases/$(database)/documents/payments/$(ledgerId.replace('LED_PAY_', ''))).data.customer_id == ledger.customer_id &&
+         getAfter(/databases/$(database)/documents/payments/$(ledgerId.replace('LED_PAY_', ''))).data.amount == ledger.amount &&
+         ledger.type == 'jama') ||
+          
+        // Source 3: Reversal Contra-Entry Jama
+        (ledgerId.matches('^LED_REV_.*') &&
+         existsAfter(/databases/$(database)/documents/orders/$(ledgerId.replace('LED_REV_', ''))) &&
+         getAfter(/databases/$(database)/documents/orders/$(ledgerId.replace('LED_REV_', ''))).data.distributor_id == ledger.distributor_id &&
+         getAfter(/databases/$(database)/documents/orders/$(ledgerId.replace('LED_REV_', ''))).data.customer_id == ledger.customer_id &&
+         getAfter(/databases/$(database)/documents/orders/$(ledgerId.replace('LED_REV_', ''))).data.total_amount == ledger.amount &&
+         getAfter(/databases/$(database)/documents/orders/$(ledgerId.replace('LED_REV_', ''))).data.is_reversal == true &&
+         ledger.type == 'jama') ||
+          
+        // Source 4: Customer Initial Opening Balance (Strictly bound to new customer creation)
+        (ledgerId.matches('^LED_OPEN_.*') &&
+         ledgerId == ('LED_OPEN_' + ledger.distributor_id + '_' + ledger.customer_id) &&
+         !exists(/databases/$(database)/documents/distributor_customers/$(ledger.distributor_id + '_' + ledger.customer_id)) &&
+         existsAfter(/databases/$(database)/documents/distributor_customers/$(ledger.distributor_id + '_' + ledger.customer_id)) &&
+         getAfter(/databases/$(database)/documents/distributor_customers/$(ledger.distributor_id + '_' + ledger.customer_id)).data.last_ledger_id == ledgerId) ||
+
+        // Source 5: Order Immediate Cash Payment Jama
+        (ledgerId.matches('^LED_J_.*') &&
+         existsAfter(/databases/$(database)/documents/orders/$(ledgerId.replace('LED_J_', ''))) &&
+         existsAfter(/databases/$(database)/documents/payments/$('PAY_ORD_' + ledgerId.replace('LED_J_', ''))) &&
+         getAfter(/databases/$(database)/documents/orders/$(ledgerId.replace('LED_J_', ''))).data.distributor_id == ledger.distributor_id &&
+         getAfter(/databases/$(database)/documents/orders/$(ledgerId.replace('LED_J_', ''))).data.customer_id == ledger.customer_id &&
+         getAfter(/databases/$(database)/documents/orders/$(ledgerId.replace('LED_J_', ''))).data.paid_amount == ledger.amount &&
+         getAfter(/databases/$(database)/documents/payments/$('PAY_ORD_' + ledgerId.replace('LED_J_', ''))).data.amount == ledger.amount &&
+         ledger.type == 'jama')
+      );
+    }
+
+    function validateCustomerCheckpointDelta(ledger, ledgerId) {
+      let custRef = /databases/$(database)/documents/distributor_customers/$(ledger.distributor_id + '_' + ledger.customer_id);
+      let isNewCustomer = !exists(custRef);
+      let custAfter = getAfter(custRef).data;
+      
+      return isNewCustomer ? (
+        custAfter.last_ledger_id == ledgerId &&
+        ledgerId == ('LED_OPEN_' + ledger.distributor_id + '_' + ledger.customer_id) &&
+        (ledger.type == 'baki' ? (
+           custAfter.total_baki == 0 &&
+           custAfter.total_jama == 0 &&
+           custAfter.opening_balance == ledger.amount &&
+           custAfter.current_balance == ledger.amount
+         ) : (
+           custAfter.total_jama == 0 &&
+           custAfter.total_baki == 0 &&
+           custAfter.opening_balance == -ledger.amount &&
+           custAfter.current_balance == -ledger.amount
+         ))
+      ) : (
+        validateExistingCustomerCheckpointDelta(custRef, ledger, ledgerId, custAfter)
+      );
+    }
+
+    function validateExistingCustomerCheckpointDelta(custRef, ledger, ledgerId, custAfter) {
+      let custBefore = get(custRef).data;
+      
+      // If ledger is LED_B_ from an order with cash payment:
+      let isCombinedOrderBaki = ledgerId.matches('^LED_B_.*') &&
+                                existsAfter(/databases/$(database)/documents/orders/$(ledgerId.replace('LED_B_', ''))) &&
+                                getAfter(/databases/$(database)/documents/orders/$(ledgerId.replace('LED_B_', ''))).data.paid_amount > 0;
+
+      // If ledger is LED_J_ from an order with cash payment:
+      let isCombinedOrderJama = ledgerId.matches('^LED_J_.*');
+
+      return isCombinedOrderBaki ? (
+        custAfter.total_baki == custBefore.total_baki + ledger.amount &&
+        custAfter.total_jama == custBefore.total_jama + getAfter(/databases/$(database)/documents/orders/$(ledgerId.replace('LED_B_', ''))).data.paid_amount &&
+        custAfter.current_balance == (custAfter.total_baki - custAfter.total_jama) + custAfter.opening_balance
+      ) : (isCombinedOrderJama ? (
+        custAfter.total_jama == custBefore.total_jama + ledger.amount &&
+        custAfter.total_baki == custBefore.total_baki + getAfter(/databases/$(database)/documents/orders/$(ledgerId.replace('LED_J_', ''))).data.total_amount &&
+        custAfter.current_balance == (custAfter.total_baki - custAfter.total_jama) + custAfter.opening_balance
+      ) : (ledger.type == 'baki' ? (
+        custAfter.total_baki == custBefore.total_baki + ledger.amount &&
+        custAfter.total_jama == custBefore.total_jama &&
+        custAfter.current_balance == (custAfter.total_baki - custAfter.total_jama) + custAfter.opening_balance
+      ) : (
+        custAfter.total_jama == custBefore.total_jama + ledger.amount &&
+        custAfter.total_baki == custBefore.total_baki &&
+        custAfter.current_balance == (custAfter.total_baki - custAfter.total_jama) + custAfter.opening_balance
+      )));
+    }
+
+    // invoices: Customer tax/retail invoices
+    match /invoices/{invoiceId} {
+      allow read: if isDistributor(resource.data.distributor_id);
+      allow create: if isDistributor(request.resource.data.distributor_id) &&
+                    (exists(/databases/$(database)/documents/orders/$(request.resource.data.order_no)) ||
+                     existsAfter(/databases/$(database)/documents/orders/$(request.resource.data.order_no)));
+      allow update, delete: if false;
+    }
+
+    // distributor_shifts: Per-distributor shift state tracker
+    match /distributor_shifts/{distributorId} {
+      allow read: if isDistributor(distributorId);
+      allow create, update: if isDistributor(distributorId) &&
+                               request.resource.data.distributor_id == distributorId &&
+                               request.resource.data.active_session in ['morning', 'evening'] &&
+                               request.resource.data.is_shift_open is bool &&
+                               request.resource.data.shift_date is string &&
+                               request.resource.data.shift_date.matches('^\\d{4}-\\d{2}-\\d{2}$') &&
+                               request.resource.data.keys().hasOnly(['distributor_id', 'active_session', 'is_shift_open', 'shift_date', 'opened_at', 'closed_at', 'updated_at', 'shift_type', 'status']);
+      allow delete: if false;
+    }
+
+    // audit_logs: Operational, non-financial append-only audit logs
+    match /audit_logs/{logId} {
+      allow read: if isAdmin();
+      allow create: if isAuthenticated() &&
+                       !request.resource.data.keys().hasAny(['amount', 'current_balance', 'balance', 'total_baki', 'total_jama', 'grand_total', 'paid_amount', 'remaining_balance']);
+      allow update, delete: if false;
+    }
+
+    // customer_shifts: Permanent customer shift assignment (સ, બ, both)
+    match /customer_shifts/{customerShiftId} {
+      // READ: Strictly owning distributor
+      allow read: if isAuthenticated() && resource != null && isDistributor(resource.data.distributor_id);
+      // CREATE: Strictly owning distributor
+      allow create: if isDistributor(request.resource.data.distributor_id) &&
+                       request.resource.data.customer_id is string &&
+                       request.resource.data.customer_id != '' &&
+                       request.resource.data.shift in ['સ', 'બ', 'both', ''];
+      // UPDATE: Strictly owning distributor and tenant binding is immutable (cannot modify another tenant's records)
+      allow update: if isDistributor(resource.data.distributor_id) &&
+                       isDistributor(request.resource.data.distributor_id) &&
+                       request.resource.data.distributor_id == resource.data.distributor_id &&
+                       request.resource.data.customer_id == resource.data.customer_id &&
+                       request.resource.data.shift in ['સ', 'બ', 'both', ''];
+      allow delete: if false;
+    }
+
+    // Tenant-owned collections: reports, inventory, suppliers, settings, archives
+    match /reports/{reportId} {
+      allow read: if isAuthenticated() && resource != null &&
+                  (isDistributor(resource.data.distributor_id) || isProvisioningDistributor(resource.data.distributor_id));
+      allow create: if (isDistributor(request.resource.data.distributor_id) || isProvisioningDistributor(request.resource.data.distributor_id)) &&
+                       request.resource.data.distributor_id == getUserData().distributor_id;
+      allow update: if isDistributor(resource.data.distributor_id) &&
+                       isDistributor(request.resource.data.distributor_id) &&
+                       request.resource.data.distributor_id == resource.data.distributor_id;
+      allow delete: if false;
+    }
+
+    match /inventory/{inventoryId} {
+      allow read: if isAuthenticated() && resource != null &&
+                  (isDistributor(resource.data.distributor_id) || isProvisioningDistributor(resource.data.distributor_id));
+      allow create: if (isDistributor(request.resource.data.distributor_id) || isProvisioningDistributor(request.resource.data.distributor_id)) &&
+                       request.resource.data.distributor_id == getUserData().distributor_id;
+      allow update: if isDistributor(resource.data.distributor_id) &&
+                       isDistributor(request.resource.data.distributor_id) &&
+                       request.resource.data.distributor_id == resource.data.distributor_id;
+      allow delete: if isDistributor(resource.data.distributor_id);
+    }
+
+    match /suppliers/{supplierId} {
+      allow read: if isAuthenticated() && resource != null &&
+                  (isDistributor(resource.data.distributor_id) || isProvisioningDistributor(resource.data.distributor_id));
+      allow create: if (isDistributor(request.resource.data.distributor_id) || isProvisioningDistributor(request.resource.data.distributor_id)) &&
+                       request.resource.data.distributor_id == getUserData().distributor_id;
+      allow update: if isDistributor(resource.data.distributor_id) &&
+                       isDistributor(request.resource.data.distributor_id) &&
+                       request.resource.data.distributor_id == resource.data.distributor_id;
+      allow delete: if isDistributor(resource.data.distributor_id);
+    }
+
+    match /settings/{settingId} {
+      allow read: if isAuthenticated() && (
+        (resource != null && (isDistributor(resource.data.distributor_id) || isProvisioningDistributor(resource.data.distributor_id))) ||
+        (resource == null && getUserData().get('distributor_id', null) is string && (isDistributor(getUserData().distributor_id) || isProvisioningDistributor(getUserData().distributor_id)) && (settingId.matches('^' + getUserData().distributor_id + '.*') || settingId == getUserData().distributor_id))
+      );
+      allow create: if (isDistributor(request.resource.data.distributor_id) || isProvisioningDistributor(request.resource.data.distributor_id)) &&
+                       request.resource.data.distributor_id == getUserData().distributor_id;
+      allow update: if isDistributor(resource.data.distributor_id) &&
+                       isDistributor(request.resource.data.distributor_id) &&
+                       request.resource.data.distributor_id == resource.data.distributor_id;
+      allow delete: if false;
+    }
+
+    // distributor_preferences: Per-distributor sequence and UI preferences (product_order, customer_order)
+    match /distributor_preferences/{distributorId} {
+      allow read: if isAuthenticated() && (
+        (resource != null && (isDistributor(resource.data.distributor_id) || isProvisioningDistributor(resource.data.distributor_id))) ||
+        (resource == null && getUserData().get('distributor_id', null) is string && (isDistributor(distributorId) || isProvisioningDistributor(distributorId)) && distributorId == getUserData().distributor_id)
+      );
+      allow create, update: if (isDistributor(distributorId) || isProvisioningDistributor(distributorId)) &&
+                               request.resource.data.distributor_id == distributorId &&
+                               distributorId == getUserData().distributor_id;
+      allow delete: if false;
+    }
+
+    match /archives/{archiveId} {
+      allow read: if isAuthenticated() && isDistributor(resource.data.distributor_id);
+      allow create: if isDistributor(request.resource.data.distributor_id) &&
+                       request.resource.data.distributor_id == getUserData().distributor_id;
+      allow update, delete: if false;
+    }
+
+    // distributor_products: Distributor-isolated product catalog, packet size & pricing overrides
+    match /distributor_products/{docId} {
+      // Read: Allowed if caller is the owning distributor (active or provisioning) or admin
+      allow read: if isAuthenticated() && (
+        (resource != null && isProvisioningDistributor(resource.data.distributor_id)) ||
+        (resource == null && isProvisioningDistributor(getUserData().distributor_id) && (docId.matches('^' + getUserData().distributor_id + '_.*') || docId == getUserData().distributor_id)) ||
+        isAdmin()
+      );
+
+      // Create / Update: Must be active distributor owning this record
+      // Validation: packet_size must be positive integer (> 0); prices must be non-negative numbers (>= 0)
+      allow create, update: if (isDistributor(request.resource.data.distributor_id) || isProvisioningDistributor(request.resource.data.distributor_id)) &&
+                               (request.resource.data.distributor_id == docId ||
+                                ((request.resource.data.product_id is string || request.resource.data.product_id is int) &&
+                                 (docId == (request.resource.data.distributor_id + '_' + request.resource.data.product_id) ||
+                                  docId == (request.resource.data.distributor_id + '_' + string(request.resource.data.product_id))))) &&
+                               request.resource.data.distributor_id is string &&
+                               request.resource.data.packet_size is int &&
+                               request.resource.data.packet_size > 0 &&
+                               request.resource.data.purchase_price is number &&
+                               request.resource.data.purchase_price >= 0 &&
+                               request.resource.data.selling_price is number &&
+                               request.resource.data.selling_price >= 0;
+
+      // Products are never deleted; inactive status is managed via is_active flag
+      allow delete: if false;
+    }
+
+    // products: Base global catalog (read-only for authenticated users, write for admin)
+    match /products/{productId} {
+      allow read: if isAuthenticated();
+      allow write: if isAdmin();
+    }
+
+    // Default deny rule
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

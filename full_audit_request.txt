@@ -1,0 +1,1085 @@
+<USER_REQUEST>
+# AMRIT ERP — FINAL PRODUCTION READINESS AUDIT
+## Complete System Audit | Security | Financial Accuracy | Data Integrity | Android | Web | Distributor Deployment
+
+You are conducting the FINAL PRODUCTION READINESS AUDIT of Amrit ERP.
+
+The application is approaching its first wider deployment to distributors. We need to establish whether it is genuinely reliable, secure, stable and ready for real daily business operations.
+
+This is NOT a UI redesign task.
+
+This is NOT a feature development task.
+
+This is a comprehensive technical, functional, security, financial, database, Android and operational audit.
+
+Your responsibility is to investigate the entire existing application, identify every discoverable bug, vulnerability, incorrect calculation, incomplete feature, broken workflow, data integrity risk and unresolved issue.
+
+Do not assume that previous implementation reports or automated test results prove that the application is production-ready.
+
+Independently inspect the actual source code, database architecture, Firestore rules, frontend, Android implementation, build configuration and existing test coverage.
+
+**PHASE 1 MUST BE STRICTLY READ-ONLY. DO NOT MODIFY THE APPLICATION DURING THE INITIAL AUDIT.**
+
+---
+
+# 1. PROJECT INFORMATION
+
+Project:
+`E:\Amrit\Amrit`
+
+Frontend:
+`E:\Amrit\Amrit\frontend\public`
+
+Android:
+`E:\Amrit\Amrit\android-app`
+
+Android assets:
+`E:\Amrit\Amrit\android-app\app\src\main\assets\`
+
+Build output:
+`E:\Amrit\Amrit\build-output\`
+
+Firebase project:
+`amrit-c0ccf`
+
+Android package:
+`com.swatmilk.report`
+
+Application name:
+`Amrit`
+
+Current reported version:
+`2.5.0`
+
+Current reported version code:
+`26`
+
+Backend:
+Firebase / Firestore.
+
+Android application:
+Android WebView-based application.
+
+The application must support its existing web and Android deployment workflows.
+
+---
+
+# 2. STRICT AUDIT RULES
+
+Follow these rules throughout the audit.
+
+1. Inspect actual implementation instead of trusting previous development summaries.
+2. Do not assume an automated test passing means the feature works in real usage.
+3. Do not invent bugs without evidence.
+4. Do not hide real issues to produce a clean report.
+5. Do not modify production data.
+6. Do not delete historical records.
+7. Do not deploy Firestore rules.
+8. Do not change authentication or security rules.
+9. Do not run destructive database tests against real distributor accounts.
+10. Do not change financial calculations during the audit.
+11. Do not create new signing keys.
+12. Do not replace or overwrite existing APK backups.
+13. Do not introduce dummy test data into production.
+14. Never use real distributor financial records as test fixtures.
+15. Use isolated test accounts, test environments or mocked data for destructive and financial testing.
+
+If a feature cannot be tested because required infrastructure, credentials or test accounts are unavailable, report it as NOT VERIFIED.
+
+Do not report NOT VERIFIED as PASS.
+
+For every important finding, provide:
+
+- Finding ID.
+- Severity.
+- Affected module.
+- Exact file and function, where identifiable.
+- Steps to reproduce.
+- Actual behavior.
+- Expected behavior.
+- Root cause or suspected root cause.
+- Evidence.
+- Potential business impact.
+- Recommended correction.
+- Whether production deployment must be blocked.
+
+---
+
+# 3. AUDIT PRIORITY AND SEVERITY
+
+Classify every finding using these levels.
+
+## CRITICAL
+
+Examples:
+
+- Unauthorized access to another distributor's data.
+- Financial balance corruption.
+- Wrong customer payment allocation.
+- Duplicate financial transactions.
+- Data loss.
+- Incorrect invoices or order totals affecting actual billing.
+- Broken authentication or access-control bypass.
+- Historical financial records being silently altered.
+
+A critical issue blocks production deployment.
+
+## HIGH
+
+Examples:
+
+- Order saving failures.
+- Incorrect stock calculations.
+- Incorrect shift separation.
+- Incorrect customer pricing.
+- PDF billing failures.
+- Broken Android workflows.
+- Offline synchronization causing missing or duplicate records.
+- Inconsistent reports and customer balances.
+
+High issues should be fixed before general distributor rollout.
+
+## MEDIUM
+
+Examples:
+
+- Incomplete validations.
+- Incorrect empty states.
+- Recoverable UI errors.
+- Missing operational feedback.
+- Non-critical report inconsistencies.
+- Performance issues affecting normal workflows.
+
+## LOW
+
+Examples:
+
+- Minor visual inconsistencies.
+- Non-blocking typography issues.
+- Small usability improvements.
+
+Do not classify everything as low to make the project appear ready.
+
+---
+
+# 4. COMPLETE MODULE-BY-MODULE FUNCTIONAL AUDIT
+
+Inspect every page, modal, action button, form, navigation item and business workflow.
+
+## A. Authentication and Login
+
+Verify:
+
+- Login.
+- Logout.
+- Session persistence.
+- Session expiration.
+- Invalid password handling.
+- Network failure during login.
+- App restart after login.
+- Distributor identity.
+- Role detection.
+- Unauthorized page access.
+- Account switching.
+- Authentication state restoration.
+
+Check that no distributor can access another distributor's session or data.
+
+## B. Home Dashboard
+
+Verify:
+
+- Dashboard metrics.
+- Customer list.
+- Customer search.
+- Filters.
+- Tempo Sheet navigation.
+- Order navigation.
+- Today's data.
+- Date handling.
+- Crate totals.
+- Loading states.
+- Empty states.
+- Refresh behavior.
+
+Ensure dashboard metrics match the underlying saved orders.
+
+## C. Customers
+
+Verify:
+
+- Create customer.
+- Edit customer.
+- Delete/deactivate customer.
+- Search.
+- Customer assignment.
+- Customer status.
+- Phone and address.
+- Product selection.
+- Morning/Evening configuration.
+- Customer-specific extra pricing.
+- Save and reload.
+- Customer switching.
+- Duplicate customer prevention where appropriate.
+
+Test the entire customer-specific pricing workflow.
+
+Example:
+
+Base TAJA price = ₹27.90.
+
+Customer A extra = ₹0.10.
+
+Customer A final price = ₹28.00.
+
+Customer B extra = ₹0.25.
+
+Customer B final price = ₹28.15.
+
+Verify that each customer's configuration is independent and persists after application restart.
+
+Check whether changing the customer extra amount changes only new orders, never historical orders.
+
+## D. Products
+
+Verify:
+
+- Product creation.
+- Product editing.
+- Product activation/deactivation.
+- Product deletion behavior.
+- Product search.
+- Base purchase price.
+- Base selling price.
+- Per-piece versus per-crate units.
+- Packet size.
+- Product categories.
+- Distributor-specific products.
+- Shared default products.
+- Product visibility.
+- Historical product snapshots.
+
+Pay special attention to pricing-unit consistency.
+
+Do not assume every price greater than ₹100 is a crate-level price.
+
+Verify explicit unit semantics wherever available.
+
+Identify any unsafe heuristic or ambiguous legacy pricing records.
+
+## E. Orders
+
+Audit every order workflow:
+
+- Create order.
+- Edit order.
+- Delete order.
+- Reopen existing order.
+- Add product.
+- Remove product.
+- Change quantity.
+- Change customer.
+- Change shift.
+- Save.
+- Cancel.
+- Generate bill.
+- Download PDF.
+- Share.
+- Add Baki.
+- Partial payment.
+- Full payment.
+- Order duplication.
+- Repeated save.
+- Network interruption.
+- Historical order viewing.
+
+Check:
+
+- Duplicate order creation.
+- Incorrect order updates.
+- Wrong customer assignment.
+- Wrong distributor assignment.
+- Wrong shift.
+- Incorrect product price.
+- Incorrect customer extra pricing.
+- Incorrect crate count.
+- Incorrect grand total.
+- Stale cache.
+- Race conditions.
+- Missing order snapshots.
+
+The same order must not be counted twice after editing or reopening.
+
+## F. Bills and Jama/Baki
+
+This is a financially sensitive module.
+
+Audit:
+
+- Bill generation.
+- Bill PDF.
+- Bill totals.
+- Payment entry.
+- Partial payment.
+- Full payment.
+- Due balance.
+- Jama.
+- Baki.
+- Customer statement.
+- Passbook.
+- Payment history.
+- Delete/edit transaction behavior.
+- Ledger reconciliation.
+
+Verify that the displayed customer balance always agrees with the underlying financial records.
+
+Check:
+
+- Negative balances.
+- Advance payments.
+- Multiple partial payments.
+- Duplicate payment submission.
+- Repeated taps.
+- Deleting an order with existing payments.
+- Editing an order after partial payment.
+- Adding Baki.
+- Adding Jama.
+- Payment allocation.
+- Ledger consistency.
+
+Use the existing financial invariant:
+
+`current_balance = opening_balance + total_baki - total_jama`
+
+Do not blindly assume that changing an order total by a simple difference correctly handles every payment scenario.
+
+Test the actual ledger and payment allocation model.
+
+Never silently repair financial discrepancies during the audit.
+
+## G. Reports
+
+Verify:
+
+- Daily report.
+- Date range.
+- Today shortcut.
+- Previous dates.
+- Customer filters.
+- Shift filters.
+- Product filters.
+- Purchase totals.
+- Sale totals.
+- Profit.
+- Crate totals.
+- Quantity totals.
+- Order counts.
+- Payment totals.
+- Export/download.
+- Historical data.
+
+Compare report totals against independently calculated totals from the underlying test orders.
+
+Ensure filters are applied before aggregation.
+
+Ensure no duplicate order is included.
+
+Ensure date handling is correct for Asia/Kolkata.
+
+## H. Tempo Sheet
+
+Conduct a dedicated Tempo Sheet audit.
+
+Verify:
+
+- Morning.
+- Evening.
+- All Shifts.
+- Previous day.
+- Next day.
+- Today.
+- Specific date selection.
+- Customer rows.
+- Product quantities.
+- Crate quantities.
+- Shift labels.
+- Empty states.
+- Historical orders.
+- Multiple products.
+- Multiple customers.
+
+Use this test scenario:
+
+Morning:
+- TAJA: 3 crates.
+- GOLD: 2 crates.
+
+Evening:
+- TAJA: 5 crates.
+- GOLD: 1 crate.
+
+Expected:
+
+Morning = 5 crates.
+
+Evening = 6 crates.
+
+All Shifts = 11 crates.
+
+Check that customer grouping does not occur before shift filtering.
+
+Check legacy orders with missing shift values.
+
+Never assign unknown historical shifts arbitrarily.
+
+## I. Reports and Tempo Sheet Consistency
+
+For the same date and test data, independently reconcile:
+
+- Orders.
+- Daily Reports.
+- Tempo Sheet.
+- Customer statements.
+
+Any unexplained mismatch must be reported.
+
+---
+
+# 5. FINANCIAL CALCULATION AUDIT
+
+This is one of the most important sections.
+
+Inspect every financial formula.
+
+Verify:
+
+- Purchase price per piece.
+- Selling price per piece.
+- Customer-specific extra amount.
+- Packet size.
+- Crate conversion.
+- Product quantity.
+- Line-item total.
+- Order total.
+- Bill total.
+- Paid amount.
+- Remaining amount.
+- Customer balance.
+- Purchase totals.
+- Profit.
+
+Canonical price calculation:
+
+`Final Selling Price = Base Selling Price + Customer Extra Amount`
+
+Both values are per piece.
+
+For example:
+
+TAJA:
+
+- Base selling price: ₹27.90.
+- Customer extra: ₹0.10.
+- Final selling price: ₹28.00.
+- Packet size: 24.
+- Quantity: 24 pieces.
+- Total selling amount: ₹672.00.
+
+Purchase and selling price calculations must not multiply crate values twice.
+
+Check rounding behavior and floating-point precision.
+
+Prefer appropriate decimal arithmetic or integer paise where compatible with the existing architecture.
+
+Do not silently recalculate historical transactions.
+
+Report every ambiguous price unit and every calculation that cannot be conclusively verified.
+
+---
+
+# 6. STOCK AND INVENTORY AUDIT
+
+Inspect all stock-related functionality.
+
+Verify:
+
+- Opening stock.
+- Stock purchase.
+- Stock inward.
+- Stock outward.
+- Stock balance.
+- Product-specific packet sizes.
+- QR generation.
+- QR scanning.
+- Product identification.
+- Stock movement history.
+- Duplicate scans.
+- Repeated stock-out actions.
+- Invalid quantities.
+- Negative stock.
+- Concurrent stock updates.
+
+Check whether stock changes are atomic or otherwise protected against duplicate operations and concurrent updates.
+
+If the QR stock workflow exists, test:
+
+1. Scan the same valid QR once.
+2. Verify one stock-out transaction.
+3. Scan it again.
+4. Verify that duplicate stock movement is prevented or explicitly handled.
+
+Do not assume a QR scan itself guarantees a unique stock movement.
+
+If stock functionality is incomplete or not present in the current application, report that accurately.
+
+---
+
+# 7. DISTRIBUTOR ISOLATION AND SECURITY AUDIT
+
+This is a CRITICAL audit area.
+
+Inspect all Firestore security rules.
+
+Review:
+
+- Authentication.
+- Distributor identity.
+- Customer assignment.
+- Product ownership.
+- Orders.
+- Bills.
+- Collections.
+- Payments.
+- Customer balances.
+- Ledger entries.
+- Extra pricing.
+- Reports.
+- Stock.
+- Profile information.
+- Shared default products.
+
+Test cross-distributor access using isolated accounts.
+
+Distributor A must not access Distributor B's:
+
+- Customers.
+- Orders.
+- Bills.
+- Payments.
+- Collections.
+- Customer balances.
+- Ledger.
+- Customer-specific pricing.
+- Private products.
+- Stock records, where distributor-owned.
+
+Inspect both read and write rules.
+
+Look for:
+
+- Overly permissive rules.
+- Missing ownership checks.
+- Incorrect document paths.
+- Client-side-only access restrictions.
+- Rules that validate only a distributor ID supplied by the client.
+- Unsafe field allowlists.
+- Missing checks on document updates.
+- Unauthorized field modification.
+
+Verify that security rules protect financial fields independently from ordinary customer profile fields.
+
+Do not deploy modified rules.
+
+Do not expose real customer financial data in test logs.
+
+Produce a clear security findings report.
+
+---
+
+# 8. FIRESTORE AND DATA INTEGRITY AUDIT
+
+Inspect:
+
+- Document structure.
+- Collection structure.
+- Document IDs.
+- Duplicate records.
+- Missing required fields.
+- Data types.
+- Timestamp formats.
+- Legacy fields.
+- Offline records.
+- Listener behavior.
+- Batch writes.
+- Transactions.
+- Merge behavior.
+- Deletion behavior.
+- Cache consistency.
+
+Investigate:
+
+- Partial writes.
+- Failed secondary operations.
+- Race conditions.
+- Stale listeners.
+- Overwritten data.
+- Unawaited promises.
+- Silent exceptions.
+- Inconsistent local and cloud state.
+
+Check whether multiple updates can corrupt customer balances or stock quantities.
+
+Verify idempotency for financial and operational actions.
+
+Do not execute repair scripts against production data.
+
+---
+
+# 9. OFFLINE AND SYNCHRONIZATION AUDIT
+
+If offline support is implemented, test it properly.
+
+Scenarios:
+
+1. Open the app online.
+2. Disconnect the internet.
+3. View existing data.
+4. Create an order.
+5. Edit an order.
+6. Add a payment, if supported offline.
+7. Restart the application.
+8. Reconnect.
+9. Verify synchronization.
+10. Verify there are no duplicate records.
+
+Check:
+
+- Pending-sync indicator.
+- Failed-sync visibility.
+- Retry behavior.
+- Transaction ordering.
+- Duplicate submission prevention.
+- Conflict handling.
+- Idempotency.
+- Data persistence across restart.
+
+If offline functionality is only partially implemented, document exactly what works and what does not.
+
+Do not claim full offline capability without evidence.
+
+---
+
+# 10. ANDROID APK AND WEBVIEW AUDIT
+
+Test the actual Android implementation.
+
+Inspect:
+
+- MainActivity.
+- WebView settings.
+- JavaScript bridge.
+- Download handling.
+- PDF printing.
+- File sharing.
+- Permissions.
+- Back navigation.
+- Keyboard behavior.
+- Touch events.
+- Modals.
+- File access.
+- Network failures.
+- App lifecycle.
+- Background/foreground transitions.
+
+Test all important actions on a real Android device or emulator.
+
+Especially test:
+
+- Order actions.
+- Bill actions.
+- Customer save.
+- Product selection.
+- Extra pricing.
+- Tempo Sheet.
+- Date picker.
+- PDF downloads.
+- Share.
+- Search.
+- Filters.
+- Profile.
+- Logout.
+
+Check for:
+
+- Buttons that work on desktop but fail in WebView.
+- JavaScript errors.
+- Unhandled promise rejections.
+- Touch interception.
+- Clipped modals.
+- Keyboard covering buttons.
+- PDF blur.
+- PDF column clipping.
+- Incorrect page scaling.
+- Failed file downloads.
+
+Do not consider desktop Chrome testing equivalent to Android WebView testing.
+
+If no Android device is available, report the limitation.
+
+---
+
+# 11. PDF AND EXPORT AUDIT
+
+Verify generated bills and reports.
+
+Test:
+
+- Small bill.
+- Large bill.
+- Many product columns.
+- Gujarati text.
+- Long customer names.
+- Large quantities.
+- Long tables.
+- Multiple pages.
+- Narrow screens.
+- Android downloads.
+- Desktop downloads.
+
+Verify:
+
+- All columns visible.
+- No clipped rightmost column.
+- No blurry Gujarati text.
+- Correct totals.
+- Correct page size.
+- Correct margins.
+- No missing rows.
+- No duplicated pages.
+- No cut-off footer.
+
+Verify the actual exported PDF, not just the browser preview.
+
+---
+
+# 12. USER INTERFACE AND ACCESSIBILITY AUDIT
+
+Audit all pages on:
+
+- Small Android screens.
+- Medium phones.
+- Tablets.
+- Desktop browsers.
+
+Check:
+
+- Navigation.
+- Responsive layouts.
+- Overlapping controls.
+- Horizontal scrolling.
+- Modal dimensions.
+- Keyboard behavior.
+- Input validation.
+- Loading indicators.
+- Empty states.
+- Error messages.
+- Success feedback.
+- Button accessibility.
+- Text readability.
+- Gujarati rendering.
+
+Look for controls that appear functional but have no working action.
+
+Check every visible button, menu item, link, icon action and form submission.
+
+Do not redesign the application.
+
+Only report UI issues that affect usability or business operations.
+
+---
+
+# 13. PERFORMANCE AND STABILITY AUDIT
+
+Inspect:
+
+- Initial application loading.
+- Firestore listener count.
+- Repeated listeners.
+- Unnecessary re-rendering.
+- Large DOM rendering.
+- Large order histories.
+- Search performance.
+- Report aggregation.
+- Image loading.
+- Memory leaks.
+- Repeated event listeners.
+- Duplicate API calls.
+- Large APK assets.
+
+Check for:
+
+- App crashes.
+- Unresponsive UI.
+- Long-running operations.
+- Unbounded data loading.
+- Excessive Firestore reads.
+- Excessive Firestore writes.
+- Listener cleanup failures.
+- Unhandled errors.
+
+Identify realistic performance risks as the number of customers and orders increases.
+
+Do not invent performance benchmarks without measuring them.
+
+---
+
+# 14. BACKUP, RECOVERY AND OPERATIONAL READINESS
+
+Inspect whether the application has adequate recovery and operational controls.
+
+Verify:
+
+- Backup functionality.
+- Restore functionality, if implemented.
+- Exported data integrity.
+- Recovery after app restart.
+- Recovery after network interruption.
+- Recovery after failed synchronization.
+- Data retention.
+- Historical record preservation.
+
+Do not claim backup or restore support if it does not exist.
+
+Document what the distributor can recover independently and what requires administrator or developer intervention.
+
+---
+
+# 15. CONFIGURATION AND DEPLOYMENT AUDIT
+
+Inspect:
+
+- Firebase configuration.
+- Project identifiers.
+- Production and development environment separation.
+- Android package ID.
+- Application label.
+- Version code.
+- Version name.
+- Signing configuration.
+- Release build type.
+- Debug flags.
+- Logging.
+- Source maps.
+- API credentials.
+- Exposed secrets.
+- Unnecessary assets.
+- Build reproducibility.
+
+Check whether production credentials or sensitive information are exposed in frontend files.
+
+Remember that Firebase client configuration is not itself a private secret; the security boundary must be enforced by Firebase Authentication and Security Rules.
+
+Check whether the release APK is genuinely signed with the existing production signing identity.
+
+Compare its certificate fingerprint with the previous production APK if available.
+
+Do not generate or substitute signing keys.
+
+Investigate the reported APK size of approximately 83 MB and identify what contributes to it.
+
+---
+
+# 16. TEST QUALITY AUDIT
+
+Do not simply run all existing test scripts and report their pass counts.
+
+Inspect the tests themselves.
+
+Determine:
+
+- Whether they test actual application code.
+- Whether they use mocked data only.
+- Whether they test Firestore rules.
+- Whether they test real database writes.
+- Whether they test multiple distributors.
+- Whether they test Android WebView.
+- Whether they verify financial calculations independently.
+- Whether they check historical record immutability.
+- Whether they test failed operations.
+- Whether they test repeated actions and concurrency.
+
+Identify missing test coverage.
+
+A test that checks only a function's expected output does not prove the complete user workflow works.
+
+Do not change tests merely to make them pass.
+
+---
+
+# 17. FINAL PRODUCTION ACCEPTANCE MATRIX
+
+Produce a table with the following columns:
+
+| Module | Audit Result | Severity | Evidence | Deployment Blocker |
+|---|---|---|---|---|
+
+Include at least:
+
+- Authentication.
+- Distributor isolation.
+- Customers.
+- Products.
+- Extra pricing.
+- Orders.
+- Bills.
+- Jama/Baki.
+- Financial ledger.
+- Stock.
+- Reports.
+- Tempo Sheet.
+- Shift calculations.
+- Date handling.
+- PDF.
+- Android WebView.
+- Offline synchronization.
+- Firestore.
+- Performance.
+- Backup/recovery.
+- Release signing.
+- Deployment configuration.
+
+Use only these result labels:
+
+- PASS — Verified.
+- FAIL — Defect found.
+- PARTIAL — Some behavior verified, some incomplete.
+- NOT VERIFIED — Required evidence or environment unavailable.
+- NOT APPLICABLE — Feature does not exist or is outside current scope.
+
+Do not mark a module PASS based only on syntax checks.
+
+---
+
+# 18. REQUIRED DELIVERABLES
+
+Create the following files in the project audit/report directory without changing production code.
+
+### A. `AMRIT_FINAL_PRODUCTION_AUDIT_REPORT.md`
+
+Complete audit report containing:
+
+- Executive summary.
+- Audit scope.
+- Environment.
+- Module-by-module findings.
+- Critical issues.
+- High issues.
+- Medium issues.
+- Low issues.
+- Security assessment.
+- Financial calculation assessment.
+- Database assessment.
+- Android assessment.
+- Offline assessment.
+- Test evidence.
+- Production acceptance matrix.
+- Unverified areas.
+- Deployment recommendation.
+
+### B. `AMRIT_CRITICAL_AND_HIGH_BUGS.md`
+
+A separate actionable list of all critical and high-priority defects.
+
+Each issue must have reproduction steps and a recommended correction.
+
+### C. `AMRIT_PRODUCTION_TEST_CHECKLIST.md`
+
+A practical checklist that can be used to test the app before distributing it to real distributors.
+
+### D. `AMRIT_SECURITY_AND_DATA_ISOLATION_REPORT.md`
+
+Detailed assessment of Firebase rules, distributor isolation and data access.
+
+### E. `AMRIT_FINANCIAL_AND_DATA_INTEGRITY_REPORT.md`
+
+Detailed assessment of pricing, orders, bills, customer balances, payments, ledger and stock calculations.
+
+### F. `AMRIT_AUDIT_TEST_EVIDENCE.md`
+
+Record:
+
+- Tests executed.
+- Test environment.
+- Input data.
+- Expected results.
+- Actual results.
+- PASS/FAIL.
+- Screenshots or logs where appropriate.
+- Tests that could not be executed.
+
+---
+
+# 19. FINAL PRODUCTION READINESS DECISION
+
+At the end, give one of these decisions:
+
+## READY FOR PRODUCTION
+
+Only when all critical and high-risk workflows are verified, security and financial integrity checks pass, and no unresolved deployment blocker remains.
+
+## READY AFTER REQUIRED FIXES
+
+When specific defects must be corrected before distributor rollout.
+
+## NOT READY FOR PRODUCTION
+
+When critical defects, serious security risks, financial inconsistencies or major unverified workflows remain.
+
+Do not give a positive decision just because the APK builds successfully.
+
+An APK that compiles is not necessarily a production-ready application.
+
+---
+
+# 20. STRICT FINAL INSTRUCTION
+
+FIRST complete the entire read-only audit.
+
+Do not start fixing issues during this phase.
+
+Do not deploy rules.
+
+Do not modify the production database.
+
+Do not change application code.
+
+Do not build a new release APK.
+
+Do not overwrite existing deliverables.
+
+After producing all audit reports, give me a concise summary:
+
+1. Total issues discovered.
+2. Critical issues.
+3. High-priority issues.
+4. Medium-priority issues.
+5. Low-priority issues.
+6. Security findings.
+7. Financial calculation findings.
+8. Android findings.
+9. Unverified features.
+10. Whether the application is genuinely ready for distributor deployment.
+
+Then wait for my approval before making any corrections.
+
+**Our objective is not to make the report look good. Our objective is to discover every important problem before real distributors trust this application with their daily business and financial records.**
+</USER_REQUEST>
+<ADDITIONAL_METADATA>
+The current local time is: 2026-11-28T12:39:20+05:30.
+
+The user's current state is as follows:
+Active Document: e:\Amrit\Amrit\android-app\app\build.gradle.kts (LANGUAGE_UNSPECIFIED)
+Cursor is on line: 1
+Other open documents:
+- e:\Amrit\Amrit\firestore.rules (LANGUAGE_UNSPECIFIED)
+</ADDITIONAL_METADATA>

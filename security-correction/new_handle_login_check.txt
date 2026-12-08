@@ -1,0 +1,72 @@
+          if (!uDoc || !uDoc.exists) {
+            // Safe Recovery: Prompt for Admin Activation Code if profile is missing
+            let recoveryCode = null;
+            if (typeof window !== 'undefined' && typeof window.prompt === 'function') {
+              recoveryCode = window.prompt(
+                this.lang === 'en'
+                  ? 'Your account profile is not provisioned yet. Please enter your Admin Activation Code to activate:'
+                  : 'તમારી પ્રોફાઇલ હજુ સક્રિય થયેલ નથી. કૃપા કરીને તમારો એડમિન એક્ટિવેશન કોડ દાખલ કરો:'
+              );
+            }
+            if (recoveryCode && recoveryCode.trim()) {
+              const cleanCode = recoveryCode.trim().toUpperCase();
+              let assignedDistId = null;
+              let isMaster = false;
+              const masterMatch = cleanCode.match(/^AMRIT-(DIST-?(0[1-9]|1[0-2]))-(VIP-2026|MASTER|2026)$/);
+              if (masterMatch) {
+                assignedDistId = `DIST-${masterMatch[2]}`;
+                isMaster = true;
+              } else {
+                try {
+                  const cSnap = await db.collection('activation_codes').doc(cleanCode).get();
+                  if (cSnap.exists && cSnap.data().status === 'active' && cSnap.data().used !== true) {
+                    assignedDistId = cSnap.data().distributor_id;
+                  }
+                } catch (e) {}
+              }
+
+              if (assignedDistId && /^DIST-(0[1-9]|1[0-2])$/.test(assignedDistId)) {
+                const recProfile = {
+                  role: 'distributor',
+                  distributor_id: assignedDistId,
+                  status: 'active',
+                  created_at: new Date().toISOString(),
+                  full_name: authUser.displayName || `ડિસ્ટ્રિબ્યુટર (${assignedDistId})`,
+                  email: authUser.email || authEmail,
+                  mobile: '',
+                  username: (authUser.email || cleanUser).split('@')[0],
+                  activation_code: cleanCode
+                };
+                try {
+                  await db.collection('users').doc(authUser.uid).set(recProfile);
+                  if (!isMaster) {
+                    try {
+                      await db.collection('activation_codes').doc(cleanCode).update({
+                        used: true,
+                        used_by: authUser.uid,
+                        used_at: new Date().toISOString()
+                      });
+                    } catch (e) {}
+                  }
+                  uDoc = await db.collection('users').doc(authUser.uid).get();
+                  this.showToast(
+                    this.lang === 'en' ? `✅ Profile provisioned as ${assignedDistId}!` : `✅ પ્રોફાઇલ ${assignedDistId} સફળતાપૂર્વક સક્રિય થઈ!`,
+                    'success'
+                  );
+                } catch (provErr) {
+                  console.error('[On-demand Provisioning Error]', provErr);
+                }
+              }
+            }
+          }
+
+          if (!uDoc || !uDoc.exists) {
+            await window.firebase.auth().signOut();
+            this.showToast(
+              this.lang === 'en'
+                ? 'Unauthorized User: Profile not found. Please contact admin.'
+                : '❌ અનધિકૃત વપરાશકર્તા: વપરાશકર્તા પ્રોફાઇલ મળી નથી (Unauthorized User: Profile not found)',
+              'error'
+            );
+            return;
+          }

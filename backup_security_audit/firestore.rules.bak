@@ -1,0 +1,636 @@
+rules_version = '2';
+
+// ===============================================================
+// Assumed Data Model
+// ===============================================================
+//
+// Application: Amrit Milk Distribution Platform (amrit-c0ccf)
+// Multi-distributor architecture: 12 independent milk distributors + administrators.
+//
+// Collection: users
+// Document ID: {userId} (Firebase Auth UID)
+// Fields:
+//   - uid: string (required, 1-128 chars, matches auth.uid)
+//   - email: string (required, valid email, max 100 chars)
+//   - username: string (required, 1-50 chars)
+//   - full_name: string (required, 1-100 chars)
+//   - role: string (required, 'admin' | 'distributor')
+//   - distributor_id: string (required, 0-50 chars)
+//   - status: string (required, 'active' | 'inactive')
+//   - last_login: timestamp | string (optional, max 50 chars)
+//   - created_at: timestamp (optional)
+//   - updated_at: timestamp (optional)
+//
+// Collection: distributors
+// Document ID: {distributorId}
+// Fields:
+//   - id: string (required, 1-50 chars, matches distributorId)
+//   - name: string (required, 1-100 chars)
+//   - mobile: string (required, 10-15 chars)
+//   - user_id: string (required, 1-128 chars, matches distributor auth UID)
+//   - status: string (required, 'active' | 'inactive')
+//   - created_by: string (optional, max 128 chars)
+//   - created_at: timestamp (optional)
+//   - updated_at: timestamp (optional)
+//
+// Collection: default_customers
+// Document ID: {customerId} (Master catalog of 33 retail shops)
+// Fields:
+//   - name: string (required, 1-100 chars)
+//   - id: string | int (optional)
+//   - shop_code: string (optional, max 50 chars)
+//   - mobile: string (optional, max 20 chars)
+//   - village: string (optional, max 100 chars)
+//   - bank_name: string (optional, max 100 chars)
+//   - default_milk_type: string (optional, max 50 chars)
+//   - default_shift: string (optional, 'સ' | 'બ' | 'both' | '')
+//   - opening_balance: number (optional)
+//   - selected_products: list (optional, max 50 items)
+//   - has_unresolved_financial_conflict: bool (optional)
+//   - conflict_notes: string (optional, max 500 chars)
+//   - created_at: timestamp (optional)
+//   - updated_at: timestamp (optional)
+//
+// Collection: distributor_customers
+// Document ID: {assignmentId} (e.g. {distributor_id}_{customer_id})
+// Fields:
+//   - distributor_id: string (required, 1-50 chars, immutable)
+//   - customer_id: string | int (required, immutable)
+//   - is_private: bool (required)
+//   - status: string (required, 'active' | 'inactive')
+//   - customer_name: string (required, 1-100 chars)
+//   - customer_code: string (required, 1-50 chars)
+//   - shift: string (required, 'સ' | 'બ' | 'both' | '')
+//   - current_balance: number (required)
+//   - total_jama: number (required)
+//   - total_baki: number (required)
+//   - selected_products: list (required, max 50 items)
+//   - show_in_home: bool (required)
+//   - id: string (optional, max 100 chars)
+//   - mobile: string (optional, max 20 chars)
+//   - village: string (optional, max 100 chars)
+//   - bank_name: string (optional, max 100 chars)
+//   - default_milk_type: string (optional, max 50 chars)
+//   - has_unresolved_financial_conflict: bool (optional)
+//   - conflict_notes: string (optional, max 500 chars)
+//   - created_by: string (optional, max 128 chars)
+//   - created_at: timestamp (optional)
+//   - updated_at: timestamp (optional)
+//
+// Collection: products
+// Document ID: {productId} (Shared catalog of 33 items)
+// Fields:
+//   - product_code: string (required, 1-50 chars)
+//   - name_gu: string (required, 1-100 chars)
+//   - base_quantity: number (required, > 0)
+//   - mrp: number (required, >= 0)
+//   - retailer: number (required, >= 0)
+//   - is_active: bool (required)
+//   - id: string | int (optional)
+//   - name_en: string (optional, max 100 chars)
+//   - category: string (optional, max 50 chars)
+//   - unit: string (optional, max 20 chars)
+//   - rate: number (optional, >= 0)
+//   - created_at: timestamp (optional)
+//   - updated_at: timestamp (optional)
+//
+// Collection: orders
+// Document ID: {orderId}
+// Fields:
+//   - order_no: string (required, 1-50 chars, immutable)
+//   - distributor_id: string (required, 1-50 chars, immutable)
+//   - customer_id: string | int (required)
+//   - session: string (required, 'morning' | 'evening')
+//   - order_date: string (required, YYYY-MM-DD format)
+//   - items: list (required, 1-100 items)
+//   - status: string (required, 'active' | 'completed' | 'cancelled')
+//   - is_archived: int | bool (required, 0, 1, or boolean)
+//   - total_amount: number (optional, >= 0)
+//   - grand_total: number (optional, >= 0)
+//   - amount: number (optional, >= 0)
+//   - paid_amount: number (optional, >= 0)
+//   - remaining_balance: number (optional)
+//   - total_items: number (optional, >= 0)
+//   - customer_code: string (optional, max 50 chars)
+//   - customer_name: string (optional, max 100 chars)
+//   - idempotency_key: string (optional, max 100 chars)
+//   - id: string (optional, max 100 chars)
+//   - created_by: string (optional, max 128 chars, immutable)
+//   - created_at: timestamp (optional, immutable)
+//   - updated_at: timestamp (optional)
+//   - archived_at: timestamp (optional)
+//
+// Collection: payments
+// Document ID: {paymentId}
+// Fields:
+//   - distributor_id: string (required, 1-50 chars, immutable)
+//   - customer_id: string | int (required)
+//   - payment_date: timestamp | string (required, YYYY-MM-DD format if string)
+//   - amount: number (required, > 0)
+//   - payment_mode: string (required, 'cash' | 'upi' | 'bank' | 'cheque')
+//   - id: string (optional, max 100 chars)
+//   - reference_no: string (optional, max 50 chars)
+//   - notes: string (optional, max 250 chars)
+//   - created_by: string (optional, max 128 chars, immutable)
+//   - created_at: timestamp (optional, immutable)
+//   - updated_at: timestamp (optional)
+//
+// Collection: customer_ledger
+// Document ID: {ledgerId} (Append-only immutable audit trail)
+// Fields:
+//   - distributor_id: string (required, 1-50 chars, immutable)
+//   - customer_id: string | int (required)
+//   - transaction_date: timestamp | string (required, YYYY-MM-DD format if string)
+//   - type: string (required, 'baki' | 'jama')
+//   - amount: number (required, > 0)
+//   - reference_type: string (required, 'order' | 'payment' | 'opening' | 'adjustment')
+//   - balance_after: number (required)
+//   - id: string (optional, max 100 chars)
+//   - customer_code: string (optional, max 50 chars)
+//   - reference_no: string (optional, max 50 chars)
+//   - description: string (optional, max 250 chars)
+//   - created_by: string (optional, max 128 chars, immutable)
+//   - created_at: timestamp (optional, immutable)
+//
+// Collection: audit_logs
+// Document ID: {logId} (Append-only security log)
+// Fields:
+//   - actor_uid: string (required, 1-128 chars, matches auth.uid)
+//   - action: string (required, 1-50 chars)
+//   - target_type: string (required, 1-50 chars)
+//   - timestamp: timestamp (required)
+//   - id: string (optional, max 100 chars)
+//   - actor_email: string (optional, max 100 chars)
+//   - distributor_id: string (optional, max 50 chars)
+//   - target_id: string (optional, max 100 chars)
+//   - details: map (optional)
+//
+// ===============================================================
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ===============================================================
+    // Global Helper Functions
+    // ===============================================================
+
+    // Check if the request is authenticated
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    // Check if current user is owner of the document based on auth UID
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+
+    // Check if user has administrative privileges (via Custom Claim or Database Profile)
+    function isAdmin() {
+      return isAuthenticated() && (
+        request.auth.token.get('role', '') == 'admin' ||
+        (exists(/databases/$(database)/documents/users/$(request.auth.uid)) &&
+         get(/databases/$(database)/documents/users/$(request.auth.uid)).data.get('role', '') == 'admin')
+      );
+    }
+
+    // Resolve distributor ID for current caller (via Custom Claim or Database Profile)
+    function getUserDistributorId() {
+      return request.auth.token.get('distributor_id', '') != ''
+        ? request.auth.token.get('distributor_id', '')
+        : (exists(/databases/$(database)/documents/users/$(request.auth.uid))
+           ? get(/databases/$(database)/documents/users/$(request.auth.uid)).data.get('distributor_id', '')
+           : '');
+    }
+
+    // Check if user is an authenticated distributor
+    function isDistributor() {
+      return isAuthenticated() && (
+        request.auth.token.get('role', '') == 'distributor' ||
+        (exists(/databases/$(database)/documents/users/$(request.auth.uid)) &&
+         get(/databases/$(database)/documents/users/$(request.auth.uid)).data.get('role', '') == 'distributor') ||
+        getUserDistributorId() != ''
+      );
+    }
+
+    // Ensure specified immutable fields have not been modified during update
+    function areImmutableFieldsUnchanged(fields) {
+      return !request.resource.data.diff(resource.data).affectedKeys().hasAny(fields);
+    }
+
+    // Validate email format and bounded length
+    function isValidEmail(email) {
+      return email is string &&
+        email.size() <= 100 &&
+        email.matches("^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}$");
+    }
+
+    // Validate date string format YYYY-MM-DD
+    function isValidDateOnlyString(dateStr) {
+      return dateStr is string &&
+        dateStr.matches("^[0-9]{4}-[0-9]{2}-[0-9]{2}$");
+    }
+
+    // ===============================================================
+    // Domain Validator Functions (Enforced on Create AND Update)
+    // ===============================================================
+
+    // Domain Validator: users collection
+    function isValidUser(data) {
+      return data.keys().hasAll(['uid', 'email', 'username', 'full_name', 'role', 'distributor_id', 'status']) &&
+        data.keys().hasOnly(['uid', 'email', 'username', 'full_name', 'role', 'distributor_id', 'status', 'last_login', 'created_at', 'updated_at']) &&
+        data.uid is string && data.uid.size() >= 1 && data.uid.size() <= 128 &&
+        isValidEmail(data.email) &&
+        data.username is string && data.username.size() >= 1 && data.username.size() <= 50 &&
+        data.full_name is string && data.full_name.size() >= 1 && data.full_name.size() <= 100 &&
+        data.role in ['admin', 'distributor'] &&
+        data.distributor_id is string && data.distributor_id.size() <= 50 &&
+        data.status in ['active', 'inactive'] &&
+        (!('last_login' in data) || data.last_login is timestamp || (data.last_login is string && data.last_login.size() <= 50)) &&
+        (!('created_at' in data) || data.created_at is timestamp) &&
+        (!('updated_at' in data) || data.updated_at is timestamp);
+    }
+
+    // Domain Validator: distributors collection
+    function isValidDistributor(data) {
+      return data.keys().hasAll(['id', 'name', 'mobile', 'user_id', 'status']) &&
+        data.keys().hasOnly(['id', 'name', 'mobile', 'user_id', 'status', 'created_by', 'created_at', 'updated_at']) &&
+        data.id is string && data.id.size() >= 1 && data.id.size() <= 50 &&
+        data.name is string && data.name.size() >= 1 && data.name.size() <= 100 &&
+        data.mobile is string && data.mobile.size() >= 10 && data.mobile.size() <= 15 &&
+        data.user_id is string && data.user_id.size() >= 1 && data.user_id.size() <= 128 &&
+        data.status in ['active', 'inactive'] &&
+        (!('created_by' in data) || (data.created_by is string && data.created_by.size() <= 128)) &&
+        (!('created_at' in data) || data.created_at is timestamp) &&
+        (!('updated_at' in data) || data.updated_at is timestamp);
+    }
+
+    // Domain Validator: default_customers collection
+    function isValidDefaultCustomer(data) {
+      return data.keys().hasAll(['name']) &&
+        data.keys().hasOnly([
+          'id', 'name', 'shop_code', 'mobile', 'village', 'bank_name',
+          'default_milk_type', 'default_shift', 'opening_balance',
+          'selected_products', 'has_unresolved_financial_conflict', 'conflict_notes',
+          'created_at', 'updated_at'
+        ]) &&
+        data.name is string && data.name.size() >= 1 && data.name.size() <= 100 &&
+        (!('id' in data) || data.id is string || data.id is int) &&
+        (!('shop_code' in data) || (data.shop_code is string && data.shop_code.size() <= 50)) &&
+        (!('mobile' in data) || (data.mobile is string && data.mobile.size() <= 20)) &&
+        (!('village' in data) || (data.village is string && data.village.size() <= 100)) &&
+        (!('bank_name' in data) || (data.bank_name is string && data.bank_name.size() <= 100)) &&
+        (!('default_milk_type' in data) || (data.default_milk_type is string && data.default_milk_type.size() <= 50)) &&
+        (!('default_shift' in data) || (data.default_shift in ['સ', 'બ', 'both', ''])) &&
+        (!('opening_balance' in data) || data.opening_balance is number) &&
+        (!('selected_products' in data) || (data.selected_products is list && data.selected_products.size() <= 50)) &&
+        (!('has_unresolved_financial_conflict' in data) || data.has_unresolved_financial_conflict is bool) &&
+        (!('conflict_notes' in data) || (data.conflict_notes is string && data.conflict_notes.size() <= 500)) &&
+        (!('created_at' in data) || data.created_at is timestamp) &&
+        (!('updated_at' in data) || data.updated_at is timestamp);
+    }
+
+    // Domain Validator: distributor_customers collection
+    function isValidDistributorCustomer(data) {
+      return data.keys().hasAll([
+          'distributor_id', 'customer_id', 'is_private', 'status',
+          'customer_name', 'customer_code', 'shift', 'current_balance',
+          'total_jama', 'total_baki', 'selected_products', 'show_in_home'
+        ]) &&
+        data.keys().hasOnly([
+          'id', 'distributor_id', 'customer_id', 'is_private', 'status',
+          'customer_name', 'customer_code', 'shift', 'current_balance',
+          'total_jama', 'total_baki', 'selected_products', 'show_in_home',
+          'mobile', 'village', 'bank_name', 'default_milk_type',
+          'has_unresolved_financial_conflict', 'conflict_notes',
+          'created_by', 'created_at', 'updated_at'
+        ]) &&
+        data.distributor_id is string && data.distributor_id.size() >= 1 && data.distributor_id.size() <= 50 &&
+        (data.customer_id is string || data.customer_id is int) &&
+        data.is_private is bool &&
+        data.status in ['active', 'inactive'] &&
+        data.customer_name is string && data.customer_name.size() >= 1 && data.customer_name.size() <= 100 &&
+        data.customer_code is string && data.customer_code.size() >= 1 && data.customer_code.size() <= 50 &&
+        data.shift in ['સ', 'બ', 'both', ''] &&
+        data.current_balance is number &&
+        data.total_jama is number &&
+        data.total_baki is number &&
+        data.selected_products is list && data.selected_products.size() <= 50 &&
+        data.show_in_home is bool &&
+        (!('id' in data) || (data.id is string && data.id.size() <= 100)) &&
+        (!('mobile' in data) || (data.mobile is string && data.mobile.size() <= 20)) &&
+        (!('village' in data) || (data.village is string && data.village.size() <= 100)) &&
+        (!('bank_name' in data) || (data.bank_name is string && data.bank_name.size() <= 100)) &&
+        (!('default_milk_type' in data) || (data.default_milk_type is string && data.default_milk_type.size() <= 50)) &&
+        (!('has_unresolved_financial_conflict' in data) || data.has_unresolved_financial_conflict is bool) &&
+        (!('conflict_notes' in data) || (data.conflict_notes is string && data.conflict_notes.size() <= 500)) &&
+        (!('created_by' in data) || (data.created_by is string && data.created_by.size() <= 128)) &&
+        (!('created_at' in data) || data.created_at is timestamp) &&
+        (!('updated_at' in data) || data.updated_at is timestamp);
+    }
+
+    // Domain Validator: products collection
+    function isValidProduct(data) {
+      return data.keys().hasAll(['product_code', 'name_gu', 'base_quantity', 'mrp', 'retailer', 'is_active']) &&
+        data.keys().hasOnly([
+          'id', 'product_code', 'name_gu', 'name_en', 'category', 'unit',
+          'base_quantity', 'mrp', 'retailer', 'rate', 'is_active',
+          'created_at', 'updated_at'
+        ]) &&
+        data.product_code is string && data.product_code.size() >= 1 && data.product_code.size() <= 50 &&
+        data.name_gu is string && data.name_gu.size() >= 1 && data.name_gu.size() <= 100 &&
+        data.base_quantity is number && data.base_quantity > 0 &&
+        data.mrp is number && data.mrp >= 0 &&
+        data.retailer is number && data.retailer >= 0 &&
+        data.is_active is bool &&
+        (!('id' in data) || data.id is string || data.id is int) &&
+        (!('name_en' in data) || (data.name_en is string && data.name_en.size() <= 100)) &&
+        (!('category' in data) || (data.category is string && data.category.size() <= 50)) &&
+        (!('unit' in data) || (data.unit is string && data.unit.size() <= 20)) &&
+        (!('rate' in data) || (data.rate is number && data.rate >= 0)) &&
+        (!('created_at' in data) || data.created_at is timestamp) &&
+        (!('updated_at' in data) || data.updated_at is timestamp);
+    }
+
+    // Domain Validator: orders collection
+    function isValidOrder(data) {
+      return data.keys().hasAll([
+          'order_no', 'distributor_id', 'customer_id', 'session',
+          'order_date', 'items', 'status', 'is_archived'
+        ]) &&
+        data.keys().hasOnly([
+          'id', 'order_no', 'distributor_id', 'customer_id', 'customer_code', 'customer_name',
+          'session', 'order_date', 'items', 'total_amount', 'grand_total', 'amount',
+          'paid_amount', 'remaining_balance', 'total_items', 'status', 'is_archived',
+          'idempotency_key', 'created_by', 'created_at', 'updated_at', 'archived_at'
+        ]) &&
+        data.order_no is string && data.order_no.size() >= 1 && data.order_no.size() <= 50 &&
+        data.distributor_id is string && data.distributor_id.size() >= 1 && data.distributor_id.size() <= 50 &&
+        (data.customer_id is string || data.customer_id is int) &&
+        data.session in ['morning', 'evening'] &&
+        isValidDateOnlyString(data.order_date) &&
+        data.items is list && data.items.size() >= 1 && data.items.size() <= 100 &&
+        data.status in ['active', 'completed', 'cancelled'] &&
+        (data.is_archived == 0 || data.is_archived == 1 || data.is_archived is bool) &&
+        (!('total_amount' in data) || (data.total_amount is number && data.total_amount >= 0)) &&
+        (!('grand_total' in data) || (data.grand_total is number && data.grand_total >= 0)) &&
+        (!('amount' in data) || (data.amount is number && data.amount >= 0)) &&
+        (!('paid_amount' in data) || (data.paid_amount is number && data.paid_amount >= 0)) &&
+        (!('remaining_balance' in data) || data.remaining_balance is number) &&
+        (!('total_items' in data) || (data.total_items is number && data.total_items >= 0)) &&
+        (!('customer_code' in data) || (data.customer_code is string && data.customer_code.size() <= 50)) &&
+        (!('customer_name' in data) || (data.customer_name is string && data.customer_name.size() <= 100)) &&
+        (!('idempotency_key' in data) || (data.idempotency_key is string && data.idempotency_key.size() <= 100)) &&
+        (!('id' in data) || (data.id is string && data.id.size() <= 100)) &&
+        (!('created_by' in data) || (data.created_by is string && data.created_by.size() <= 128)) &&
+        (!('created_at' in data) || data.created_at is timestamp) &&
+        (!('updated_at' in data) || data.updated_at is timestamp) &&
+        (!('archived_at' in data) || data.archived_at is timestamp);
+    }
+
+    // Domain Validator: payments collection
+    function isValidPayment(data) {
+      return data.keys().hasAll(['distributor_id', 'customer_id', 'payment_date', 'amount', 'payment_mode']) &&
+        data.keys().hasOnly([
+          'id', 'distributor_id', 'customer_id', 'payment_date', 'amount',
+          'payment_mode', 'reference_no', 'notes', 'created_by', 'created_at', 'updated_at'
+        ]) &&
+        data.distributor_id is string && data.distributor_id.size() >= 1 && data.distributor_id.size() <= 50 &&
+        (data.customer_id is string || data.customer_id is int) &&
+        (data.payment_date is timestamp || (data.payment_date is string && isValidDateOnlyString(data.payment_date))) &&
+        data.amount is number && data.amount > 0 &&
+        data.payment_mode in ['cash', 'upi', 'bank', 'cheque'] &&
+        (!('id' in data) || (data.id is string && data.id.size() <= 100)) &&
+        (!('reference_no' in data) || (data.reference_no is string && data.reference_no.size() <= 50)) &&
+        (!('notes' in data) || (data.notes is string && data.notes.size() <= 250)) &&
+        (!('created_by' in data) || (data.created_by is string && data.created_by.size() <= 128)) &&
+        (!('created_at' in data) || data.created_at is timestamp) &&
+        (!('updated_at' in data) || data.updated_at is timestamp);
+    }
+
+    // Domain Validator: customer_ledger collection
+    function isValidLedgerEntry(data) {
+      return data.keys().hasAll([
+          'distributor_id', 'customer_id', 'transaction_date',
+          'type', 'amount', 'reference_type', 'balance_after'
+        ]) &&
+        data.keys().hasOnly([
+          'id', 'distributor_id', 'customer_id', 'customer_code', 'transaction_date',
+          'type', 'amount', 'reference_type', 'reference_no', 'description',
+          'balance_after', 'created_by', 'created_at'
+        ]) &&
+        data.distributor_id is string && data.distributor_id.size() >= 1 && data.distributor_id.size() <= 50 &&
+        (data.customer_id is string || data.customer_id is int) &&
+        (data.transaction_date is timestamp || (data.transaction_date is string && isValidDateOnlyString(data.transaction_date))) &&
+        data.type in ['baki', 'jama'] &&
+        data.amount is number && data.amount > 0 &&
+        data.reference_type in ['order', 'payment', 'opening', 'adjustment'] &&
+        data.balance_after is number &&
+        (!('id' in data) || (data.id is string && data.id.size() <= 100)) &&
+        (!('customer_code' in data) || (data.customer_code is string && data.customer_code.size() <= 50)) &&
+        (!('reference_no' in data) || (data.reference_no is string && data.reference_no.size() <= 50)) &&
+        (!('description' in data) || (data.description is string && data.description.size() <= 250)) &&
+        (!('created_by' in data) || (data.created_by is string && data.created_by.size() <= 128)) &&
+        (!('created_at' in data) || data.created_at is timestamp);
+    }
+
+    // Domain Validator: audit_logs collection
+    function isValidAuditLog(data) {
+      return data.keys().hasAll(['actor_uid', 'action', 'target_type', 'timestamp']) &&
+        data.keys().hasOnly([
+          'id', 'actor_uid', 'actor_email', 'distributor_id',
+          'action', 'target_type', 'target_id', 'details', 'timestamp'
+        ]) &&
+        data.actor_uid is string && data.actor_uid.size() >= 1 && data.actor_uid.size() <= 128 &&
+        data.action is string && data.action.size() >= 1 && data.action.size() <= 50 &&
+        data.target_type is string && data.target_type.size() >= 1 && data.target_type.size() <= 50 &&
+        data.timestamp is timestamp &&
+        (!('id' in data) || (data.id is string && data.id.size() <= 100)) &&
+        (!('actor_email' in data) || (data.actor_email is string && data.actor_email.size() <= 100)) &&
+        (!('distributor_id' in data) || (data.distributor_id is string && data.distributor_id.size() <= 50)) &&
+        (!('target_id' in data) || (data.target_id is string && data.target_id.size() <= 100)) &&
+        (!('details' in data) || data.details is map);
+    }
+
+    // ===============================================================
+    // Collection Rules
+    // ===============================================================
+
+    // 1. users: User authentication profiles
+    // PII Protection: Users can only read their own profile; admins can read all
+    match /users/{userId} {
+      allow read: if isOwner(userId) || isAdmin();
+
+      // Only administrators can provision user accounts and assign roles
+      allow create: if isAdmin() &&
+        isValidUser(request.resource.data) &&
+        request.resource.data.uid == userId;
+
+      // Admin has full update permission; non-admin user can ONLY update last_login or updated_at
+      allow update: if (
+        (isAdmin() &&
+         isValidUser(request.resource.data) &&
+         areImmutableFieldsUnchanged(['uid'])) ||
+        (isOwner(userId) &&
+         isValidUser(request.resource.data) &&
+         request.resource.data.diff(resource.data).affectedKeys().hasOnly(['last_login', 'updated_at']) &&
+         areImmutableFieldsUnchanged(['uid', 'email', 'role', 'distributor_id', 'status', 'username', 'full_name']))
+      );
+
+      allow delete: if isAdmin();
+    }
+
+    // 2. distributors: Distributor registry
+    match /distributors/{distributorId} {
+      // Authenticated distributors and admins can view active distributors
+      allow read: if isAuthenticated() && (isAdmin() || getUserDistributorId() != '');
+
+      // Modifications strictly restricted to administrators
+      allow create: if isAdmin() &&
+        isValidDistributor(request.resource.data) &&
+        request.resource.data.id == distributorId;
+
+      allow update: if isAdmin() &&
+        isValidDistributor(request.resource.data) &&
+        areImmutableFieldsUnchanged(['id']);
+
+      allow delete: if isAdmin();
+    }
+
+    // 3. default_customers: Master template of 33 retail shops
+    match /default_customers/{customerId} {
+      // Shared master catalog readable by any authenticated user
+      allow read: if isAuthenticated();
+
+      // Master catalog modifications strictly restricted to administrators
+      allow create: if isAdmin() && isValidDefaultCustomer(request.resource.data);
+      allow update: if isAdmin() && isValidDefaultCustomer(request.resource.data);
+      allow delete: if isAdmin();
+    }
+
+    // 4. distributor_customers: Per-distributor customer roster & shift settings
+    match /distributor_customers/{assignmentId} {
+      // Isolation: Distributors only access their own customer records; admins have full read
+      allow read: if isAdmin() || (isAuthenticated() && resource.data.distributor_id == getUserDistributorId());
+
+      // Create: Distributor creates for their own distributor ID; admin can create for any
+      allow create: if (isAdmin() || (isAuthenticated() && request.resource.data.distributor_id == getUserDistributorId())) &&
+        isValidDistributorCustomer(request.resource.data);
+
+      // Update: Distributor updates own records without altering distributor_id or customer_id
+      allow update: if (
+        (isAdmin() &&
+         isValidDistributorCustomer(request.resource.data) &&
+         areImmutableFieldsUnchanged(['distributor_id', 'customer_id'])) ||
+        (isAuthenticated() &&
+         resource.data.distributor_id == getUserDistributorId() &&
+         request.resource.data.distributor_id == resource.data.distributor_id &&
+         isValidDistributorCustomer(request.resource.data) &&
+         areImmutableFieldsUnchanged(['distributor_id', 'customer_id']))
+      );
+
+      // Soft delete only (status = 'inactive'); hard deletes are denied
+      allow delete: if false;
+    }
+
+    // 5. products: Master approved dairy product catalog (33 items)
+    match /products/{productId} {
+      // Shared product catalog readable by all authenticated distributors
+      allow read: if isAuthenticated();
+
+      // Catalogue management restricted to administrators
+      allow create: if isAdmin() && isValidProduct(request.resource.data);
+      allow update: if isAdmin() && isValidProduct(request.resource.data);
+      allow delete: if isAdmin();
+    }
+
+    // 6. orders: Shift delivery orders & records
+    match /orders/{orderId} {
+      // Isolation: Distributors can only query and read their own orders
+      allow read: if isAdmin() || (isAuthenticated() && resource.data.distributor_id == getUserDistributorId());
+
+      // Create: Distributor creates orders bound to their distributor ID
+      allow create: if (isAdmin() || (isAuthenticated() && request.resource.data.distributor_id == getUserDistributorId())) &&
+        isValidOrder(request.resource.data);
+
+      // Update: Immutable order number and distributor bindings
+      allow update: if (
+        (isAdmin() &&
+         isValidOrder(request.resource.data) &&
+         areImmutableFieldsUnchanged(['order_no', 'distributor_id'])) ||
+        (isAuthenticated() &&
+         resource.data.distributor_id == getUserDistributorId() &&
+         request.resource.data.distributor_id == resource.data.distributor_id &&
+         isValidOrder(request.resource.data) &&
+         areImmutableFieldsUnchanged(['order_no', 'distributor_id', 'created_at', 'created_by']))
+      );
+
+      // Hard deletion restricted to administrators (distributors use soft cancellation/archival)
+      allow delete: if isAdmin();
+    }
+
+    // 7. payments: Distributor customer payment transactions
+    match /payments/{paymentId} {
+      // Isolation: Distributors read only their own payments
+      allow read: if isAdmin() || (isAuthenticated() && resource.data.distributor_id == getUserDistributorId());
+
+      // Create: Distributor logs payments received for their assigned customers
+      allow create: if (isAdmin() || (isAuthenticated() && request.resource.data.distributor_id == getUserDistributorId())) &&
+        isValidPayment(request.resource.data);
+
+      // Update: Distributors or admin can correct payments with immutable bindings
+      allow update: if (
+        (isAdmin() &&
+         isValidPayment(request.resource.data) &&
+         areImmutableFieldsUnchanged(['distributor_id'])) ||
+        (isAuthenticated() &&
+         resource.data.distributor_id == getUserDistributorId() &&
+         request.resource.data.distributor_id == resource.data.distributor_id &&
+         isValidPayment(request.resource.data) &&
+         areImmutableFieldsUnchanged(['distributor_id', 'created_at', 'created_by']))
+      );
+
+      // Delete: Restricted to administrator
+      allow delete: if isAdmin();
+    }
+
+    // 8. customer_ledger: Append-only financial ledger (Baki / Jama entries)
+    match /customer_ledger/{ledgerId} {
+      // Isolation: Distributors read only ledger entries for their agency
+      allow read: if isAdmin() || (isAuthenticated() && resource.data.distributor_id == getUserDistributorId());
+
+      // Create: Distributor or Cloud Functions appends ledger transactions
+      allow create: if (isAdmin() || (isAuthenticated() && request.resource.data.distributor_id == getUserDistributorId())) &&
+        isValidLedgerEntry(request.resource.data);
+
+      // Financial ledgers are append-only; update and delete reserved exclusively for administrator audit adjustments
+      allow update: if isAdmin() && isValidLedgerEntry(request.resource.data);
+      allow delete: if isAdmin();
+    }
+
+    // 9. audit_logs: System security and operational logs
+    match /audit_logs/{logId} {
+      // Audit logs accessible exclusively to administrators
+      allow read: if isAdmin();
+
+      // Authenticated users can write log entries for their own actions
+      allow create: if (
+        (isAdmin() && isValidAuditLog(request.resource.data)) ||
+        (isAuthenticated() &&
+         request.resource.data.actor_uid == request.auth.uid &&
+         isValidAuditLog(request.resource.data))
+      );
+
+      // Audit logs are tamper-proof and immutable
+      allow update: if false;
+      allow delete: if false;
+    }
+
+    // ===============================================================
+    // Default Deny Fallback
+    // ===============================================================
+    // Explicitly reject all other collection and document paths
+    match /{document=**} {
+      allow read, write: false;
+    }
+  }
+}
